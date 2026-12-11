@@ -378,6 +378,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   <p class="sub">Cada estilo es para un módulo y solo lo ves tú. En cada módulo eliges entre la guía base y tus estilos; si eliges uno tuyo, manda el tuyo y la guía base solo completa lo que el tuyo no cubra.</p>
   <div id="proflist"></div>
   <p class="st" id="storest"></p>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Importar estilos del AVA IA anterior</summary>
+   <p class="st">En el AVA IA anterior, pestaña Mis estilos, presiona "Exportar mis estilos al Portal AVA IA" y pega aquí lo copiado.</p>
+   <textarea id="imp-est" placeholder="AVA-ESTILOS [...]" style="min-height:80px"></textarea>
+   <div class="row"><button class="btn p" id="imp-est-go">Importar estilos</button><span class="st" id="imp-est-st"></span></div>
+  </details>
  </div>
  <div class="card">
   <h2 id="pe-title">Nuevo estilo</h2>
@@ -1183,6 +1188,22 @@ $('#pe-save').onclick=async()=>{
   await saveProfile(p);S.editId=p.id;$(MODS[doc].sel).value=p.id;
   if(doc==='oficios')ls.set('prefs',{...ls.get('prefs',{}),perfil:p.id});else ls.set('psel-'+doc,p.id);
   $('#pe-st2').textContent=`Guardado. Ya está seleccionado en ${MODS[doc].n}.`;
+};
+$('#imp-est-go').onclick=async()=>{
+  const raw=$('#imp-est').value.trim().replace(/^AVA-ESTILOS\s*/,'');let list;
+  try{list=JSON.parse(raw);if(!Array.isArray(list))throw 0}catch{$('#imp-est-st').textContent='No reconozco el texto. Copia de nuevo desde el AVA IA anterior.';return}
+  let n=0,last=null;
+  for(const x of list){
+    if(!x||!String(x.guia||'').trim())continue;
+    const nombre=String(x.nombre||'Estilo importado').slice(0,120);
+    const dup=S.profiles.find(p=>p.nombre===nombre&&p.guia===x.guia);if(dup){last=dup;continue}
+    const doc=/b[uú]squeda|viabilidad/i.test(nombre)&&!/oficio|contestaci/i.test(x.guia)?'busqueda':'oficios';
+    last={tipo:'estilo',id:'estilo-'+Date.now()+'-'+n,nombre,guia:String(x.guia),doc,fecha:new Date().toLocaleDateString('es-MX')};
+    await saveProfile(last);n++;
+  }
+  if(last&&$('#perfil')&&modOf(last)==='oficios'){$('#perfil').value=last.id;const pr=ls.get('prefs',{});pr.perfil=last.id;ls.set('prefs',pr)}
+  $('#imp-est-st').textContent=n?`${n} estilo(s) importado(s). Ya están en Oficios → Estilo.`:(last?'Esos estilos ya estaban importados.':'El texto no trae estilos.');
+  if(n)$('#imp-est').value='';
 };
 $('#pe-new').onclick=()=>{S.editId=null;$('#pe-name').value='';$('#pe-guide').value='';$('#pe-st').textContent='';S.peTexts=[];$('#pe-gen').disabled=true;$('#pe-title').textContent='Nuevo estilo'};
 
