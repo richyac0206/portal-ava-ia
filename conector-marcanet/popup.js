@@ -43,4 +43,39 @@ $('#go').onclick = async () => {
 };
 
 $('#copy').onclick = async () => st((await copiar(TXT)) ? 'Copiadas otra vez. Pégalas en el portal.' : 'No se pudo copiar.', true);
+/* tabs */
+const tab = t => { document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#t-buscar').hidden = t !== 'buscar'; $('#t-fichas').hidden = t !== 'fichas'; chrome.storage.session.set({ tab: t }); };
+document.querySelectorAll('.tb').forEach(b => b.onclick = () => tab(b.dataset.t));
+
+/* search by mark name (Búsqueda module, step 2) */
+let TXTB = '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stb = (t, ok) => { $('#stb').textContent = t; $('#stb').className = ok ? 'ok' : ''; };
+const pinta = items => { $('#lista').innerHTML = items.slice(0, 40).map(x => `<li><b>${esc(x.signo)}</b><span>${esc(x.registro ? 'Reg. ' + x.registro : x.expediente)} · cl. ${esc(x.clases)}</span></li>`).join(''); };
+chrome.storage.session.get(['tab', 'q', 'cl', 'modo', 'txtb', 'msgb', 'items']).then(s => {
+  if (s.tab) tab(s.tab);
+  if (s.q) $('#q').value = s.q; if (s.cl) $('#cl').value = s.cl; if (s.modo) $('#modo').value = s.modo;
+  if (s.txtb) { TXTB = s.txtb; $('#copyb').disabled = false; stb(s.msgb || 'Resultados listos.', true); pinta(s.items || []); }
+});
+$('#buscar').onclick = async () => {
+  const q = $('#q').value.trim(), cl = $('#cl').value.trim(), modo = $('#modo').value;
+  if (q.length < 3) { stb('Escribe al menos 3 letras.'); return; }
+  if (modo === 'fon' && !cl) { stb('La búsqueda fonética necesita la clase.'); return; }
+  chrome.storage.session.set({ q, cl, modo });
+  $('#buscar').disabled = $('#copyb').disabled = true; $('#lista').innerHTML = ''; stb('Consultando Marcanet 2.0… (no cierres esta ventanita)');
+  try {
+    const res = modo === 'fon' ? await MARCANET.fonetica(q, cl) : await MARCANET.simple(q, cl, { sinonimos: modo === 'sins' });
+    const consulta = `"${q}" · ${{ fon: 'fonética', sim: 'simple', sins: 'simple con sinónimos' }[modo]} · clases ${cl || 'todas'}`;
+    TXTB = MARCANET.textoParaAVA(res, consulta);
+    const ok = await copiar(TXTB);
+    const msg = `${res.items.length} resultado(s) ${ok ? 'copiados: pégalos en el portal → Búsqueda, paso 2' : 'listos: presiona "Copiar otra vez"'}.`;
+    const items = res.items.map(x => ({ signo: x.signo, registro: x.registro, expediente: x.expediente, clases: x.clases }));
+    chrome.storage.session.set({ txtb: TXTB, msgb: msg, items });
+    pinta(items); stb(msg, true); $('#copyb').disabled = false;
+  } catch (e) { stb(e.message || 'No se pudo consultar Marcanet.'); }
+  $('#buscar').disabled = false;
+};
+$('#copyb').onclick = async () => stb((await copiar(TXTB)) ? 'Copiados otra vez. Pégalos en el portal.' : 'No se pudo copiar.', true);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') $('#buscar').click(); });
+
 $('#full').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('app.html') });
