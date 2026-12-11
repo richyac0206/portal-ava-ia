@@ -343,7 +343,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
    <div class="full"><label for="k-desc0">Descripción ya presentada u objetada por el IMPI (opcional)</label><textarea id="k-desc0" style="min-height:70px" placeholder="Pega la descripción para revisarla o corregirla."></textarea></div>
   </div>
   <div id="k-refsel"></div>
-  <div class="row"><button class="btn p" id="k-go">Clasificar</button><button class="btn" id="k-stop" hidden>Detener</button><span class="st" id="k-st"></span></div>
+  <div class="row"><button class="btn p" id="k-go">Clasificar</button><button class="btn" id="k-stop" hidden>Detener</button><div class="chips"><label><input type="checkbox" id="k-det"> Análisis detallado (término por término)</label></div><span class="st" id="k-st"></span></div>
   <div class="chips" style="margin-top:12px"><a class="btn" href="https://nclpub.wipo.int/es" target="_blank" rel="noopener" style="text-decoration:none">Niza (OMPI)</a></div>
  </div>
  <div class="card" id="k-c2" hidden>
@@ -1709,12 +1709,16 @@ ${refs?'DOCUMENTOS DE REFERENCIA DEL IMPI (proporcionados por el usuario; tienen
 ${$('#k-signo').value.trim()?'SIGNO: '+$('#k-signo').value.trim()+'\n':''}NEGOCIO / PRODUCTOS / SERVICIOS: ${desc||'(no indicado)'}
 ${d0?'DESCRIPCIÓN PRESENTADA U OBJETADA A REVISAR:\n'+d0:''}
 
-TAREA:
+${!$('#k-det').checked?`TAREA (VERSIÓN BREVE: el usuario solo quiere confirmar la clasificación y tener la descripción; máximo una página, sin introducciones ni explicaciones largas):
+1. Tabla Clase | Qué cubre | Confirmación ("Correcta", "Ajustar" o "Agregar", con una frase de motivo si no es "Correcta").
+2. Por cada clase, "## Clase NN" y la "Descripción propuesta" en un solo párrafo, términos claros separados por punto y coma, lista para copiar. Marca con [VERIFICAR] solo los términos de redacción propia o dudosos.
+${d0?'3. Si la descripción presentada tiene términos objetables, lístalos en viñetas, cada uno con la corrección en una línea.\n':''}${d0?'4':'3'}. Si hay algo que aclarar con el cliente, máximo 3 viñetas. Si no, omite esta parte.
+${d0?'5':'4'}. Una línea final: clasificación orientativa, sujeta a la Clasificación de Niza vigente y a los criterios del IMPI.`:`TAREA:
 1. "Resumen": clases recomendadas (principal y complementarias) en una tabla Clase | Qué cubre | Prioridad (indispensable, recomendable, opcional).
 2. Por cada clase un subtítulo "## Clase NN" con: tabla Término propuesto | Fuente | Comentario, donde Fuente es [NIZA] si es término de la lista alfabética de Niza, [IMPI] si consta en la lista complementaria o en los documentos de referencia, o [VERIFICAR] si es redacción propia o no estás seguro; notas explicativas o exclusiones relevantes; y la "Descripción para la solicitud" en un párrafo, términos separados por punto y coma, lista para copiar.
 3. ${d0?'Revisión de la descripción presentada: qué términos son objetables y por qué, y la redacción corregida.':'Errores frecuentes a evitar en este caso (por ejemplo, venta en clase 35, alquiler en la clase del servicio, productos en clase de servicios).'}
 4. "Observaciones": productos o servicios que conviene aclarar con el cliente y riesgos de clasificación.
-5. Cierra con una línea: la clasificación es orientativa y debe confirmarse en la Clasificación de Niza vigente y conforme a los criterios vigentes del IMPI.
+5. Cierra con una línea: la clasificación es orientativa y debe confirmarse en la Clasificación de Niza vigente y conforme a los criterios vigentes del IMPI.`}
 ${REGLAS}
 
 ${FORMATO}`;
