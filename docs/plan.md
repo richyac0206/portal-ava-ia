@@ -19,7 +19,7 @@
 | 2. Clientes y roles | Directorio de clientes frecuentes; roles (administrador, socio/revisor, asociado, asistente); flujo de visto bueno (borrador → en revisión → con cambios → aprobado) y bitácora | Siguiente |
 | 3. Contratos | Cotitularidad, cesión, licencia, distribución y más; banco de cláusulas; datos del cliente precargados; machotes propios del usuario | Pendiente |
 | 4. Cotizaciones | Honorarios + derechos del IMPI, IVA y tipo de cambio; conectadas a los reportes | Pendiente |
-| 5. Reportes de concesión | Del título de registro al reporte, con vigencia y declaración de uso | Pendiente |
+| 5. Reportes de concesión | Del título de registro al reporte, con vigencia y declaración de uso; **traducción al inglés del título** para clientes que no hablan español, como traducción de cortesía, sin sellos ni logotipos oficiales del IMPI | Pendiente |
 | 6. Cartas frecuentes | Consentimiento o coexistencia, requerimiento, poderes, instrucciones a corresponsales | Pendiente |
 | 7. Revisión de contratos | Contratos de terceros: puntos de PI con semáforo de riesgo y redacción alternativa | Pendiente |
 | 8. Memos y noticias | De la publicación en el DOF al memo para clientes, con sugerencia de destinatarios | Pendiente |
