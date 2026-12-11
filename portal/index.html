@@ -106,13 +106,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   <button class="nv" data-v="clasif">Clasificación</button>
   <button class="nv" data-v="consultas">Consultas</button>
   <p class="navh">Documentos</p>
+  <button class="nv" data-v="contratos">Contratos</button>
   <button class="nv" data-v="concesion">Reportes de concesión</button>
   <button class="nv" data-v="cartas">Cartas frecuentes</button>
   <button class="nv" data-v="cotiz">Cotizaciones</button>
   <button class="nv" data-v="memos">Memos y noticias</button>
   <button class="nv" data-v="revk">Revisión de contratos</button>
   <p class="navh">Próximamente</p>
-  <button class="nv" data-v="p-contratos">Contratos <small>Pronto</small></button>
   <button class="nv" data-v="p-clientes">Clientes <small>Pronto</small></button>
   <button class="nv" data-v="p-vobo">Visto bueno <small>Pronto</small></button>
   <p class="navh">Configuración</p>
@@ -141,6 +141,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   <button class="tile" data-v="busqueda"><b>Búsqueda de viabilidad</b><span>Clases, criterios para Marcanet e informe de riesgos</span></button>
   <button class="tile" data-v="clasif"><b>Clasificación Niza</b><span>Clases y redacción aceptable para el IMPI</span></button>
   <button class="tile" data-v="consultas"><b>Consulta jurídica</b><span>Pregunta sobre PI o derecho, con adjuntos</span></button>
+  <button class="tile" data-v="contratos"><b>Contrato</b><span>Cotitularidad, cesión, licencia, obra por encargo, coexistencia</span></button>
   <button class="tile" data-v="concesion"><b>Concesión y traducción</b><span>Título del IMPI → correo al cliente y traducción al inglés</span></button>
   <button class="tile" data-v="cartas"><b>Cartas frecuentes</b><span>Entrega, consentimiento, debido uso y obligaciones</span></button>
   <button class="tile" data-v="cotiz"><b>Cotización</b><span>Propuesta de estrategia y honorarios, en español o inglés</span></button>
@@ -679,7 +680,62 @@ Lo que debería incluirse y no está, con propuesta de texto.
 Viñetas breves.
 Cita siempre el número de cláusula del documento. No inventes contenido del contrato: si algo no se ve, dilo.`;
 
+const G_CONTRATOS=`GUÍA BASE · CONTRATOS DE PROPIEDAD INTELECTUAL (formatos del despacho; los datos de cada caso van entre corchetes)
+
+CONVENCIONES GENERALES
+- Proemio en MAYÚSCULAS y en un solo párrafo: "[TIPO DE CONTRATO] QUE CELEBRAN POR UNA PARTE [PARTE], REPRESENTADA EN ESTE ACTO POR [REPRESENTANTE], A QUIEN EN LO SUCESIVO SE LE DENOMINARÁ "[ALIAS]"; Y POR LA OTRA [PARTE] …, AL TENOR DE LAS SIGUIENTES DECLARACIONES Y CLÁUSULAS:".
+- Títulos de apartado centrados y espaciados: # A N T E C E D E N T E S (o # C O N S I D E R A N D O S), # D E C L A R A C I O N E S, # C L Á U S U L A S.
+- Antecedentes, cuando hay historia del caso: párrafos que empiezan "CONSIDERANDO que…", con fechas, números de solicitud y registro, clases y procedimientos.
+- Declaraciones por parte con numeración romana ("I. Declara [ALIAS] que:") e incisos a), b), c): constitución (escritura pública No. [ ], de fecha [ ], ante el Notario No. [ ] de [ ], inscrita en el Registro Público de Comercio, folio mercantil [ ]) o capacidad de persona física (RFC y CURP); facultades del representante no revocadas ni limitadas; titularidad de las marcas u obras; domicilio; voluntad de contratar. Cierra con "III. Declaran en conjunto las Partes:" (reconocimiento mutuo de capacidad y voluntad de obligarse).
+- Cláusulas con ordinal en mayúsculas y título: "PRIMERA.- OBJETO.", "SEGUNDA.- CONTRAPRESTACIÓN.", etc. Partes definidas en MAYÚSCULAS durante todo el texto.
+- Cláusulas de cierre habituales: modificaciones solo por escrito; avisos y notificaciones (domicilios y correos de cada parte, aviso de cambio de domicilio con 30 días); encabezados sin efecto interpretativo; totalidad del acuerdo (deja sin efecto acuerdos previos verbales o escritos); divisibilidad (la nulidad de una disposición no afecta a las demás); confidencialidad; ley aplicable y jurisdicción (tribunales competentes de [Ciudad de México / Tribunales Federales de …], con renuncia a otro fuero por domicilio presente o futuro); idioma prevalente si es bilingüe (prevalece la versión en español).
+- Cierre: "Enteradas las partes del valor y fuerza legal del presente Contrato, lo firman por [triplicado / en ___ tantos] en [Ciudad], el día [ ] de [ ] de [ ]." Bloques de firma en tabla de dos columnas: nombre de la parte en mayúsculas, línea "_________________________", "REPRESENTADA POR: [ ]" y, si aplica, dos TESTIGOS con "Nombre:" y "Domicilio:".
+- Anexos referidos en el texto (Anexo A: marcas, obra o productos; Anexo B: poderes…), con su propio encabezado que repite la identificación del contrato.
+- Autorizados ante el IMPI para inscribir el contrato o actuar como representantes comunes: usa los apoderados y autorizados del Perfil del despacho; si no hay, [AUTORIZADOS].
+
+1. CONVENIO DE COTITULARIDAD DE MARCA (art. 217 LFPPI)
+Título: "CONVENIO QUE FIJA LAS REGLAS SOBRE EL USO, CANCELACIÓN, LICENCIA, TRANSMISIÓN DE DERECHOS DE LA MARCA [SIGNO], … QUE CELEBRAN POR DERECHO PROPIO SUS TITULARES [ ] Y [ ], A QUIENES … SE LES DENOMINARÁ COMO LOS "TITULARES COMPARTIDOS"".
+Declaraciones: capacidad; creación conjunta de la MARCA para la clase [NN] (insertar marca y descripción); reconocimiento mutuo de cotitularidad sin mejor derecho y proporción (p. ej. 50% / 50%); finalidad de cumplir el art. 217 LFPPI.
+Cláusulas: uso y nuevos trámites (limitaciones y ampliaciones solo por decisión escrita de todos; nuevas clases o modalidades quedan sujetas al convenio sin más formalidad; uso por terceros designados por escrito y de común acuerdo); licencia de uso solo con acuerdo unánime y por escrito, inscrita ante el IMPI, regalías en la proporción pactada; transmisión solo con acuerdo unánime por escrito y derecho del tanto del otro cotitular; cancelación solo con aprobación de todos; representación común ante el IMPI y defensa (art. 27 LFPPI) a cargo de los autorizados; prohibición de registrar por separado la marca o signos semejantes y de iniciar acciones de forma independiente; limitación de productos de común acuerdo por escrito; sucesión por fallecimiento (heredero designado); gastos de registro, conservación y defensa en la proporción pactada y cada quien sus impuestos; domicilio común para notificaciones; convenio único; supletoriedad (LFPPI, su Reglamento y Código Civil Federal en materia de copropiedad); divisibilidad; jurisdicción. Firma en tres ejemplares (uno para inscripción) con dos testigos.
+
+2. CONTRATO DE CESIÓN DE DERECHOS DE MARCA (español, o bilingüe a doble columna español | inglés)
+Proemio: "CONTRATO DE CESIÓN DE DERECHOS CELEBRADO POR Y ENTRE [CEDENTE], REPRESENTADA EN ESTE ACTO POR [ ], (EN LO SUCESIVO REFERIDA COMO LA CEDENTE), Y [CESIONARIA] …" / "ASSIGNMENT AGREEMENT ENTERED INTO BY AND BETWEEN … (HEREINAFTER THE ASSIGNOR) … (HEREINAFTER THE ASSIGNEE), IN VIRTUE OF THE FOLLOWING REPRESENTATIONS AND CLAUSES:".
+Declaraciones: CEDENTE constituida conforme a [ ], domicilio, legítima titular de los registros [No. y signo] ("LAS MARCAS"), representante con facultades de dominio; CESIONARIA constituida conforme a [ ], desea adquirir LAS MARCAS, representante con facultades.
+Cláusulas: PRIMERA cesión y transferencia de todos los derechos, títulos e intereses / ASSIGNOR assigns, conveys, grants and transfers all rights, titles and interests; SEGUNDA aceptación expresa; TERCERA contraprestación ($ [ ]); CUARTA autorización a [AUTORIZADOS] para inscribir el contrato ante el IMPI, obtener el certificado de cesión y mantener vigentes los derechos; QUINTA acuerdo final que sustituye entendimientos previos; SEXTA jurisdicción; SÉPTIMA ausencia de vicios del consentimiento y firma por triplicado. Firmas de CEDENTE y CESIONARIA con fecha, y dos testigos (Nombre, Dirección, Fecha).
+
+3. CONTRATO DE LICENCIA DE USO DE MARCA
+Proemio: "CONTRATO DE LICENCIA [TEMPORAL] DE USO QUE CELEBRAN POR UNA PARTE [ ] ("LA LICENCIANTE") … Y POR LA OTRA PARTE [ ] ("LA LICENCIATARIA") …".
+Declaraciones: constitución y facultades de ambas; LICENCIANTE titular de las marcas del Anexo "B", vigentes ante el IMPI; LICENCIATARIA reconoce a la LICENCIANTE como única titular; objeto social y finalidad de la licencia; Territorio.
+Cláusulas: PRIMERA.- LICENCIA (alcance, productos o medios, exclusividad o no, Territorio); SEGUNDA.- CONTRAPRESTACIÓN (regalías, forma y momento de pago; la firma como recibo si se paga en el acto); TERCERA.- IMPUESTOS (cada parte los suyos; factura; mutua indemnidad fiscal); CUARTA.- USO DE LAS MARCAS (buena imagen, control de calidad, conservar pruebas de uso y cooperar para renovaciones y declaraciones de uso, leyenda "Bajo licencia de [ ]", responsabilidad por uso incorrecto); QUINTA.- COOPERACIÓN (defensa a cargo de la LICENCIANTE, aviso inmediato de infracciones); SEXTA.- RECONOCIMIENTO Y SUBLICENCIA (no impugnar las marcas, renuncia a derechos, obligación de ceder a la LICENCIANTE cualquier derecho adquirido, prohibición de sublicenciar); SÉPTIMA.- VIGENCIA (plazo y prórroga por escrito con 60 días de aviso); OCTAVA.- CONFIDENCIALIDAD; NOVENA.- CESIÓN (la LICENCIATARIA no puede ceder sin autorización; la LICENCIANTE sí a filiales titulares de las marcas); DÉCIMA.- RESPONSABILIDAD (la LICENCIANTE responde frente a terceros que reclamen mejor derecho); DÉCIMA PRIMERA.- INCUMPLIMIENTO (rescisión o cumplimiento forzoso más daños y perjuicios); DÉCIMA SEGUNDA.- MODIFICACIONES; DÉCIMA TERCERA.- AVISOS Y NOTIFICACIONES; DÉCIMA CUARTA.- ENCABEZADOS; DÉCIMA QUINTA.- LEY APLICABLE Y JURISDICCIÓN. Recomienda en una nota final inscribir la licencia ante el IMPI para efectos frente a terceros.
+
+4. CONTRATO DE PRESTACIÓN DE SERVICIOS Y DE OBRA POR ENCARGO (art. 83 LFDA)
+Partes: LA TITULAR (quien encarga), la AGENCIA o el prestador, y los AUTORES (personas físicas, cada uno por su propio derecho), según el caso.
+Considerandos: encargo y creación de la OBRA (Anexo A), relación de los autores con la agencia.
+Declaraciones de cada parte (constitución o datos de persona física con RFC, CURP y domicilio) y declaración conjunta de que no hay adeudos.
+Cláusulas: OBJETO (documentar la titularidad de LA TITULAR conforme al art. 83 LFDA); OBLIGACIONES DE LOS AUTORES Y LA AGENCIA (reconocen a LA TITULAR todos los derechos del art. 83, incluidos los del art. 27 LFDA, divulgación, integridad, colección, adaptación, modificación y traducción; indemnidad por invasión de derechos de terceros; abstención de usar o explotar la OBRA, salvo portafolio sin obras derivadas); OBRA POR ENCARGO (facultades de LA TITULAR por cualquier medio conocido o por conocerse, dentro y fuera de México; obligación de ceder cualquier derecho que llegaran a adquirir, sin contraprestación; a salvo los derechos morales); CONTRAPRESTACIÓN (remuneración fija ya pagada, art. 31 LFDA, renuncia a compensaciones adicionales); IMPUESTOS; ENTREGA DEL MATERIAL; MODIFICACIONES Y OBRAS DERIVADAS; VIGENCIA (vida de los autores y cien años después, o la excepción del art. 33 LFDA cuando aplique); INCUMPLIMIENTO (aviso y 5 días hábiles para subsanar); RESPONSABILIDAD LABORAL; REGISTRO ANTE AUTORIDADES (INDAUTOR y extranjero a nombre de LA TITULAR); OBLIGACIÓN DE NO UTILIZAR O EXPLOTAR; ANEXOS Y TOTALIDAD DEL ACUERDO; LEY APLICABLE Y JURISDICCIÓN. Anexo A con la obra (título y "[INSERTAR IMÁGENES DE LA OBRA]") y firmas repetidas.
+
+5. CONVENIO DE RECONOCIMIENTO DE COLABORACIÓN REMUNERADA (obra creada por encargo a través de un tercero, p. ej. universidad o agencia)
+Proemio: "CONVENIO DE RECONOCIMIENTO DE COLABORACIÓN REMUNERADA QUE OTORGA [ ], POR SU PROPIO DERECHO, ("COLABORADOR"), EN FAVOR DE [ ] ("[ALIAS]"), AL TENOR DE LO SIGUIENTE:".
+# ANTECEDENTES: contrato con el intermediario y fecha; comisión del colaborador; reconocimiento de que la OBRA se hizo por encargo remunerado y los derechos patrimoniales, de divulgación, integridad y colección corresponden al titular (art. 83 LFDA); lista de facultades del titular (usar, explotar, reproducir, sincronizar, distribuir, autorizar a terceros, publicidad, productos derivados, obras derivadas); obligación de ceder derechos que se llegaran a adquirir en 3 días hábiles; autorización de cambios y adaptaciones; facultad de registro ante INDAUTOR y en el extranjero; remuneración total y renuncia a compensaciones; jurisdicción; acuerdo completo. Firma por triplicado; bloques de firma con nombre y domicilio, y testigos. Anexo A con la obra.
+
+6. CONVENIO DE COEXISTENCIA O DE TRANSACCIÓN Y COEXISTENCIA (normalmente bilingüe a doble columna)
+Proemio: "CONVENIO DE [TRANSACCIÓN Y] COEXISTENCIA QUE CELEBRAN …" / "SETTLEMENT AND COEXISTENCE AGREEMENT ENTERED INTO BY AND BETWEEN …".
+Antecedentes (WHEREAS): solicitudes, registros, clases, anterioridades citadas y procedimientos en curso (oposiciones, caducidad, nulidad) con sus números de expediente.
+Declaraciones de cada parte (constitución, facultades con poder en anexo, titularidad) y conjuntas.
+Cláusulas: OBJETO (terminar controversias presentes y prevenir futuras sobre el uso y la coexistencia pacífica); OBLIGACIONES DE CADA PARTE (desistirse de oposiciones o acciones en [5/10] días hábiles; limitar productos o servicios según el Anexo A; cancelación parcial; no usar ni registrar el signo o semejantes para los productos del mercado principal de la otra; reconocimiento de exclusividad de la otra en su campo); CONSENTIMIENTO para el registro conforme al antepenúltimo párrafo del art. 173 LFPPI (antes art. 90 último párrafo LPI, "según corresponda"), aplicable solo con las descripciones del Anexo A; CONSENTIMIENTOS FUTUROS para variantes gráficas o tipográficas dentro de los parámetros; INCUMPLIMIENTO (aviso por escrito y negociación de buena fe por [30 días hábiles / 90 días] antes de acciones legales; el uso conforme al convenio no es infracción; compromiso de no oponerse a solicitudes que cumplan el convenio); NOTIFICACIONES; ALCANCES Y RELACIÓN (no crea sociedad ni relación comercial; cada parte sus gastos); CONFIDENCIALIDAD (indefinida; puede ofrecerse como prueba con carácter confidencial); CARTA CONSENTIMIENTO en anexo; VIGENCIA (desde la firma e indefinida); IDIOMAS (prevalece el español); JURISDICCIÓN. Firmas bilingües "REPRESENTADA POR / REPRESENTED BY" y testigos "Nombre/Name, Domicilio/Address"; "[FIN DEL DOCUMENTO – Sigue el Anexo A / END OF DOCUMENT – Annex A follows]".
+
+7. OTRO CONTRATO
+Sigue las convenciones generales y las indicaciones del usuario.
+
+BILINGÜE A DOBLE COLUMNA: cuando se pida, escribe todo el contrato como una tabla de dos columnas, español a la izquierda e inglés a la derecha, una fila por párrafo (primera fila: los títulos de cada versión). Ambas versiones dicen exactamente lo mismo.
+
+NOTAS PARA QUIEN REDACTA: usa los datos que dé el usuario; lo que falte va como [*] o [DATO]; no inventes números de escritura, registros ni montos. Ajusta los artículos citados a la LFPPI y la LFDA vigentes y marca [VERIFICAR] si dudas.`;
+
 const DM={
+ contratos:{t:'Contratos',p:'Cotitularidad, cesión, licencia, obra por encargo, colaboración, coexistencia y más, con los formatos del despacho, en español, inglés o a doble columna.',guia:G_CONTRATOS,bil:true,
+  tipos:[['cotitularidad','Convenio de cotitularidad de marca'],['cesion','Contrato de cesión de derechos de marca'],['licencia','Contrato de licencia de uso de marca'],['obra','Contrato de obra por encargo'],['colaboracion','Reconocimiento de colaboración remunerada'],['coexistencia','Convenio de coexistencia o transacción'],['otro','Otro contrato']],
+  files:'Documentos de apoyo (opcional): títulos, escrituras, poderes, borradores…',ph:'Partes y representantes, marcas o registros, clases, contraprestación, plazo, territorio, ciudad de firma y cualquier acuerdo especial.',
+  docs:'contratos y convenios de propiedad intelectual del despacho',secc:'Separa una sección por tipo de contrato (cotitularidad, cesión, licencia, obra por encargo, coexistencia…) con su proemio, declaraciones típicas y lista de cláusulas.',lab:'Contrato'},
  concesion:{t:'Reportes de concesión',p:'Sube el título de registro del IMPI y obtén el correo de concesión para el cliente o la traducción al inglés del título, en Word.',guia:G_CONCESION,img:true,
   tipos:[['reporte','Correo de concesión al cliente'],['traduccion','Traducción al inglés del título (de cortesía)']],
   files:'Título de registro (PDF o foto)',need:true,ph:'Opcional: nombre de la persona a quien va el correo, su referencia, nuestra referencia, quién firma, o cualquier ajuste.',
@@ -709,7 +765,7 @@ $('#dm-views').innerHTML=Object.entries(DM).map(([k,m])=>`<section id="v-${k}" h
   <p class="sub">${esc(m.p)}</p>
   <div class="grid">
    <div><label for="${k}-tipo">Documento</label><select id="${k}-tipo">${m.tipos.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>
-   <div><label for="${k}-lang">Idioma</label><select id="${k}-lang"><option value="es">Español</option><option value="en">Inglés</option></select></div>
+   <div><label for="${k}-lang">Idioma</label><select id="${k}-lang"><option value="es">Español</option><option value="en">Inglés</option>${m.bil?'<option value="bi">Bilingüe a doble columna</option>':''}</select></div>
    <div class="full"><label for="${k}-dest">Cliente o destinatario</label><input type="text" id="${k}-dest" placeholder="Nombre del cliente, empresa o corresponsal"></div>
    <div class="full"><label for="${k}-ins">Datos e indicaciones</label><textarea id="${k}-ins" placeholder="${esc(m.ph)}"></textarea></div>
    <div class="full"><label>${esc(m.files)}</label><div class="row" style="margin-top:0"><label class="btn" for="${k}-files" style="margin:0">Subir archivos</label><input type="file" id="${k}-files" accept=".pdf,.docx,.txt,.md,image/*" multiple hidden><span class="st" id="${k}-fst"></span></div></div>
@@ -731,7 +787,6 @@ $('#dm-views').innerHTML=Object.entries(DM).map(([k,m])=>`<section id="v-${k}" h
 /* ---------- tabs ---------- */
 const views=['inicio','nuevo','busqueda','clasif','consultas','estilos','despacho','ayuda','prox',...Object.keys(DM)];
 const PROX={
- contratos:['Contratos','Cotitularidad, cesión, licencia, distribución y más, con banco de cláusulas y datos del cliente precargados.','Fase 3'],
  clientes:['Clientes','Directorio de clientes frecuentes cuyos datos se precargan en contratos, cartas y reportes.','Fase 2'],
  vobo:['Visto bueno','Roles del equipo, bandeja de revisión, aprobación del socio y bitácora.','Fase 2']};
 const HEADS={inicio:['Inicio','Tu portal de trabajo en propiedad intelectual.'],despacho:['Perfil del despacho','Los datos de tu despacho que se usan en los escritos.'],nuevo:['Del oficio al reporte','Toma una foto del oficio del IMPI u OMPI y obtén el reporte para tu cliente o la contestación, con tu propio estilo y listo en Word.'],busqueda:['Búsqueda de viabilidad','Describe el signo, sube los resultados de Marcanet por clase y obtén el informe de riesgos y estrategia, listo en Word.'],clasif:['Clasificación de productos y servicios','Clases de Niza y redacción aceptable para el IMPI, con la lista complementaria y los criterios que tú cargues.'],consultas:['Consultas','Pregunta sobre propiedad intelectual o derecho en general; adjunta documentos si hace falta.'],estilos:['Tu estilo de redacción','Sube tus reportes y escritos para que cada documento salga con tu estructura, tus fórmulas y tu tono.'],ayuda:['Cómo funciona','Los pasos del asistente, qué se guarda y qué debes verificar siempre.']};
@@ -798,7 +853,7 @@ renderDespacho();
 
 /* ---------- monthly work counter (this browser) ---------- */
 const wKey=()=>{const d=new Date();return'work-'+d.getFullYear()+'-'+(d.getMonth()+1)};
-const WL={Reporte:'Reportes',Contestación:'Contestaciones',Busqueda:'Búsquedas',Clasificacion:'Clasificaciones',Consulta:'Consultas',Concesion:'Concesiones',Traduccion:'Traducciones',Carta:'Cartas',Cotizacion:'Cotizaciones',Memo:'Memos',Revision:'Revisiones'};
+const WL={Reporte:'Reportes',Contestación:'Contestaciones',Busqueda:'Búsquedas',Clasificacion:'Clasificaciones',Consulta:'Consultas',Concesion:'Concesiones',Traduccion:'Traducciones',Carta:'Cartas',Cotizacion:'Cotizaciones',Memo:'Memos',Revision:'Revisiones',Contrato:'Contratos'};
 function bumpWork(base){const k=String(base).split(' ')[0],w=ls.get(wKey(),{});w[k]=(w[k]||0)+1;ls.set(wKey(),w);renderWork()}
 function renderWork(){
   const w=ls.get(wKey(),{}),n=Object.values(w).reduce((a,b)=>a+b,0);
@@ -998,7 +1053,7 @@ const MODS={
  oficios:{n:'Oficios (reportes y contestaciones)',sel:'#perfil',docs:'reportes de oficio (correos a clientes) y/o contestaciones de oficio al IMPI',secc:'Separa "A. REPORTE DE OFICIO" y "B. CONTESTACIÓN AL IMPI" (omite la sección de la que no haya ejemplos). Incluye también cómo cita el oficio, proemio, petitorios y firma.'},
  busqueda:{n:'Búsquedas (informes de viabilidad)',sel:'#b-perfil',docs:'informes de búsqueda de viabilidad de marcas enviados a clientes',secc:'Incluye cómo presenta la conclusión de viabilidad, las tablas de antecedentes, el análisis de riesgo, la estrategia y el aviso final.'}};
 for(const[k,m]of Object.entries(DM))MODS[k]={n:m.t,sel:'#'+k+'-perfil',docs:m.docs,secc:m.secc};
-const MODS_PRONTO=['Contratos'];
+const MODS_PRONTO=[];
 const BASE={id:'ejemplo',nombre:'Guía AVA (precargada)',guia:EJEMPLO,fijo:true};
 const modOf=p=>p.doc||'oficios';
 function allProfiles(mod){return[DM[mod]?{...BASE,nombre:'Guía base (precargada)',guia:DM[mod].guia}:BASE,...[...S.profiles].reverse().filter(p=>!mod||modOf(p)===mod||(!p.doc&&mod==='busqueda'))]}
@@ -1676,7 +1731,7 @@ function dmPrompt(k){
   const tarifas=k==='cotiz'?(DESP.tarifas?`\n\nTARIFAS DEL DESPACHO (úsalas tal cual; lo que no esté aquí va como [MONTO: confirmar]):\n${DESP.tarifas}`:'\n\nTARIFAS DEL DESPACHO: no se han capturado en el Perfil del despacho. Usa [MONTO: confirmar] en todos los montos que no vengan en las indicaciones.'):'';
   const extra=k==='concesion'?(tp.value==='traduccion'?`\nSi el registro tiene diseño, pon una línea que diga exactamente [[SIGNO]] donde va el diseño${DS[k].img?' (el usuario subió la imagen; se insertará ahí)':' (el usuario no subió imagen; se mostrará un marcador)'}.`:`\nEn la fila Logo pon [[SIGNO]] solo si el registro tiene diseño${DS[k].img?' (el usuario subió la imagen)':''}; si es nominativa, n/a.`):'';
   return`Eres un abogado senior de propiedad intelectual en México que redacta para el despacho. Fecha de hoy: ${hoy}.
-TAREA: redacta "${tp.selectedOptions[0].text}" en ${lang==='en'?'INGLÉS':'ESPAÑOL'}.${extra}
+TAREA: redacta "${tp.selectedOptions[0].text}" ${lang==='bi'?'BILINGÜE A DOBLE COLUMNA: todo el documento como tabla de dos columnas, español | inglés, una fila por párrafo':'en '+(lang==='en'?'INGLÉS':'ESPAÑOL')}.${extra}
 Cliente o destinatario: ${$(`#${k}-dest`).value.trim()||'(no indicado: usa marcador)'}.
 Indicaciones del usuario: ${$(`#${k}-ins`).value.trim()||'(ninguna)'}
 
