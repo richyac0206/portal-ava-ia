@@ -769,7 +769,7 @@ $('#dm-views').innerHTML=Object.entries(DM).map(([k,m])=>`<section id="v-${k}" h
    <div class="full"><label for="${k}-dest">Cliente o destinatario</label><input type="text" id="${k}-dest" placeholder="Nombre del cliente, empresa o corresponsal"></div>
    <div class="full"><label for="${k}-ins">Datos e indicaciones</label><textarea id="${k}-ins" placeholder="${esc(m.ph)}"></textarea></div>
    <div class="full"><label>${esc(m.files)}</label><div class="row" style="margin-top:0"><label class="btn" for="${k}-files" style="margin:0">Subir archivos</label><input type="file" id="${k}-files" accept=".pdf,.docx,.txt,.md,image/*" multiple hidden><span class="st" id="${k}-fst"></span></div></div>
-   ${m.img?`<div class="full" id="${k}-imgwrap"><label>Imagen del signo para el Word (opcional, si el registro tiene diseño)</label><div class="row" style="margin-top:0"><label class="btn" for="${k}-img" style="margin:0">Subir imagen</label><input type="file" id="${k}-img" accept="image/*" hidden><span class="st" id="${k}-ist">Recorta el diseño del título (captura de pantalla) y súbelo aquí.</span></div></div>`:''}
+   ${m.img?`<div class="full" id="${k}-imgwrap"><label>Imagen del signo para el Word (si el registro tiene diseño)</label><div class="row" style="margin-top:0"><label class="btn" for="${k}-img" style="margin:0">Subir imagen</label><input type="file" id="${k}-img" accept="image/*" hidden><span class="st" id="${k}-ist">Si subes el título en PDF, el diseño se toma solo de ahí. También puedes subir una imagen.</span></div></div>`:''}
    <div class="full"><label for="${k}-perfil">Estilo</label><div class="row" style="margin-top:0"><select id="${k}-perfil" data-mod="${k}" style="flex:1"></select><button class="btn" data-addstyle="${k}">+ Mi estilo</button></div></div>
   </div>
   <div class="row"><button class="btn p" id="${k}-go">Generar</button><button class="btn" id="${k}-stop" hidden>Detener</button><span class="st" id="${k}-st"></span></div>
@@ -1392,7 +1392,7 @@ async function buildDocx(txt,font,img){
   z.file('word/document.xml',docXml(txt,font));DIMG=null;
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
-window.__buildDocx=buildDocx;window.__fillForm=d=>{S.data=d;fillForm(d)};
+window.__buildDocx=buildDocx;window.__fillForm=d=>{S.data=d;fillForm(d)};window.__cropSigno=b=>cropSigno(b);
 
 /* ---------- step 3 actions ---------- */
 function curText(){if(!$('#editor').hidden&&S.cur){S.docs[S.cur]=$('#editor').value}return S.docs[S.cur]||''}
@@ -1741,13 +1741,14 @@ for(const[k,m]of Object.entries(DM)){
       try{
         if(/\.(docx|txt|md)$/i.test(f.name)){const t=(await fileText(f)).trim();if(t)DS[k].files.push({n:f.name,t:t.slice(0,60000)})}
         else{const left=maxImgs-DS[k].files.filter(x=>x.b).length;const bl=await anyBlobs([f],left);bl.forEach((b,i)=>DS[k].files.push({n:f.name+(bl.length>1?' p.'+(i+1):''),b}));
+          if(m.img&&!DS[k].img&&bl[0]&&/\.pdf$/i.test(f.name)){try{const s=await cropSigno(bl[0]);if(s){DS[k].img=s;showSigno(k,'Tomado del título. Si no es el diseño correcto, sube otra imagen.')}}catch{}}
           if(/\.pdf$/i.test(f.name)){try{const t=(await fileText(f)).trim();if(t.length>200)DS[k].files.push({n:f.name+' (texto)',t:t.slice(0,60000)})}catch{}}}
       }catch{}
     }
     dmFiles(k);
   };
   $(`#${k}-fst`).onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;DS[k].files=DS[k].files.filter(x=>x.n.split(' ')[0]!==b.dataset.rm);dmFiles(k)};
-  if(m.img)$(`#${k}-img`).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{DS[k].img=await toPng(f);$(`#${k}-ist`).innerHTML=`<img alt="Signo" src="${DS[k].img.url}" style="max-height:60px;vertical-align:middle"> Se insertará en el Word. <button class="btn" id="${k}-imgx" style="min-height:32px;padding:2px 10px">Quitar</button>`;$(`#${k}-imgx`).onclick=()=>{DS[k].img=null;$(`#${k}-ist`).textContent='Sin imagen.'}}catch{$(`#${k}-ist`).textContent='No se pudo leer la imagen.'}};
+  if(m.img)$(`#${k}-img`).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{DS[k].img=await toPng(f);showSigno(k,'Se insertará en el Word.')}catch{$(`#${k}-ist`).textContent='No se pudo leer la imagen.'}};
   let dctl=null;
   $(`#${k}-stop`).onclick=()=>dctl?.abort();
   $(`#${k}-go`).onclick=async()=>{
@@ -1774,11 +1775,26 @@ for(const[k,m]of Object.entries(DM)){
     saveWord(t,`${lab} ${$(`#${k}-tipo`).selectedOptions[0].text.split(' (')[0]} ${$(`#${k}-dest`).value}`,$(`#${k}-st2`),DS[k].img)};
   $(`#${k}-new`).onclick=e=>{const bt=e.target;if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='¿Empezar de nuevo?';return}
     bt.dataset.sure='';bt.textContent='Nuevo';DS[k]={files:[],img:null,txt:''};$(`#${k}-dest`).value='';$(`#${k}-ins`).value='';save();dmFiles(k);$(`#${k}-out`).hidden=true;
-    if(m.img)$(`#${k}-ist`).textContent='Recorta el diseño del título (captura de pantalla) y súbelo aquí.';window.scrollTo(0,0)};
+    if(m.img)$(`#${k}-ist`).textContent='Si subes el título en PDF, el diseño se toma solo de ahí. También puedes subir una imagen.';window.scrollTo(0,0)};
 }
 function dmFiles(k){
   const names=[...new Set(DS[k].files.map(x=>x.n.replace(/ (p\.\d+|\(texto\))$/,'')))];
   $(`#${k}-fst`).innerHTML=names.length?names.map(n=>`${esc(n)} <button class="btn" data-rm="${esc(n.split(' ')[0])}" style="min-height:30px;padding:2px 10px">Quitar</button>`).join(' · '):'';
+}
+function showSigno(k,msg){
+  $(`#${k}-ist`).innerHTML=`<img alt="Signo" src="${DS[k].img.url}" style="max-height:70px;vertical-align:middle;border:1px solid var(--line);background:#fff;padding:4px"> ${esc(msg)} <button class="btn" id="${k}-imgx" style="min-height:32px;padding:2px 10px">Quitar</button>`;
+  $(`#${k}-imgx`).onclick=()=>{DS[k].img=null;$(`#${k}-ist`).textContent='Sin imagen: en el Word irá un marcador.'};
+}
+/* IMPI certificates print the sign centred between the header and the EXPEDIENTE row (about 8%–31% of page 1). Crop that band and trim the white. */
+async function cropSigno(blob){
+  const bm=await createImageBitmap(blob),W=bm.width,H=bm.height,y0=Math.round(H*.085),y1=Math.round(H*.305),x0=Math.round(W*.03),x1=Math.round(W*.97);
+  const cv=document.createElement('canvas');cv.width=x1-x0;cv.height=y1-y0;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bm,x0,y0,cv.width,cv.height,0,0,cv.width,cv.height);
+  const px=c.getImageData(0,0,cv.width,cv.height).data;let a=cv.width,b=cv.height,r=-1,d=-1;
+  for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){const i=(y*cv.width+x)*4;if(px[i]<225||px[i+1]<225||px[i+2]<225){if(x<a)a=x;if(x>r)r=x;if(y<b)b=y;if(y>d)d=y}}
+  if(r<0||(r-a)<12||(d-b)<12)return null;
+  const p=12;a=Math.max(0,a-p);b=Math.max(0,b-p);r=Math.min(cv.width-1,r+p);d=Math.min(cv.height-1,d+p);
+  const o=document.createElement('canvas');o.width=r-a+1;o.height=d-b+1;o.getContext('2d').drawImage(cv,a,b,o.width,o.height,0,0,o.width,o.height);
+  const png=await new Promise(z=>o.toBlob(z,'image/png'));return{blob:png,w:o.width,h:o.height,url:URL.createObjectURL(png)};
 }
 async function toPng(f){
   const bm=await createImageBitmap(f);const k=Math.min(1,1200/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
