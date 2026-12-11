@@ -736,11 +736,11 @@ const DM={
   tipos:[['cotitularidad','Convenio de cotitularidad de marca'],['cesion','Contrato de cesión de derechos de marca'],['licencia','Contrato de licencia de uso de marca'],['obra','Contrato de obra por encargo'],['colaboracion','Reconocimiento de colaboración remunerada'],['coexistencia','Convenio de coexistencia o transacción'],['otro','Otro contrato']],
   files:'Documentos de apoyo (opcional): títulos, escrituras, poderes, borradores…',ph:'Partes y representantes, marcas o registros, clases, contraprestación, plazo, territorio, ciudad de firma y cualquier acuerdo especial.',
   docs:'contratos y convenios de propiedad intelectual del despacho',secc:'Separa una sección por tipo de contrato (cotitularidad, cesión, licencia, obra por encargo, coexistencia…) con su proemio, declaraciones típicas y lista de cláusulas.',lab:'Contrato'},
- concesion:{t:'Reportes de concesión',p:'Sube el título de registro del IMPI y obtén el correo de concesión para el cliente o la traducción al inglés del título, en Word.',guia:G_CONCESION,img:true,
-  tipos:[['reporte','Correo de concesión al cliente'],['traduccion','Traducción al inglés del título (de cortesía)']],
+ concesion:{t:'Reportes de concesión',p:'Sube el título de registro del IMPI y obtén el correo de concesión para el cliente y la traducción al inglés del título, cada uno en su Word.',guia:G_CONCESION,img:true,
+  tipos:[['ambos','Correo al cliente y traducción al inglés (dos Word)'],['reporte','Solo el correo de concesión al cliente'],['traduccion','Solo la traducción al inglés del título']],
   files:'Título de registro (PDF o foto)',need:true,ph:'Opcional: nombre de la persona a quien va el correo, su referencia, nuestra referencia, quién firma, o cualquier ajuste.',
   docs:'correos de concesión de registro a clientes y traducciones de títulos',secc:'Separa "A. CORREO DE CONCESIÓN" y "B. TRADUCCIÓN DEL TÍTULO" (omite la que no tenga ejemplos). Incluye la tabla de datos y el cálculo de fechas.',
-  lab:{reporte:'Concesion',traduccion:'Traduccion'}},
+  lab:{ambos:'Concesion',reporte:'Concesion',traduccion:'Traduccion'}},
  cartas:{t:'Cartas frecuentes',p:'Carta de entrega, consentimiento o coexistencia, debido uso de las marcas, obligaciones del titular y otras, con tu formato.',guia:G_CARTAS,
   tipos:[['entrega','Carta de entrega de documentos'],['consentimiento','Carta consentimiento (coexistencia)'],['debido-uso','Debido uso de las marcas'],['obligaciones','Principales obligaciones del titular'],['otra','Otra carta']],
   files:'Documentos de apoyo (opcional): oficio, lista de registros, escrituras…',ph:'Destinatario, datos de los documentos, registros y solicitudes, partes, o lo que deba decir la carta.',
@@ -781,6 +781,13 @@ $('#dm-views').innerHTML=Object.entries(DM).map(([k,m])=>`<section id="v-${k}" h
   <textarea id="${k}-editor" hidden style="min-height:50vh;font-family:ui-monospace,monospace;font-size:14px"></textarea>
   <div class="row"><button class="btn p" id="${k}-word">Descargar Word</button><button class="btn" id="${k}-edit">Editar texto</button><button class="btn" id="${k}-copy">Copiar texto</button><button class="btn" id="${k}-new">Nuevo</button><span class="st" id="${k}-st2"></span></div>
  </div>
+ ${k==='concesion'?`<div class="card" id="${k}-out2" hidden>
+  <h2>Traducción al inglés del título</h2>
+  <p class="sub">Traducción de cortesía, sin sellos ni logotipos oficiales. Revísala antes de enviarla.</p>
+  <div class="paper" id="${k}-paper2"></div>
+  <textarea id="${k}-editor2" hidden style="min-height:50vh;font-family:ui-monospace,monospace;font-size:14px"></textarea>
+  <div class="row"><button class="btn p" id="${k}-word2">Descargar traducción en Word</button><button class="btn" id="${k}-edit2">Editar texto</button><button class="btn" id="${k}-copy2">Copiar texto</button><span class="st" id="${k}-st3"></span></div>
+ </div>`:''}
 </section>`).join('');
 
 
@@ -1728,13 +1735,14 @@ renderLog();
 
 const DS={};
 for(const[k,m]of Object.entries(DM)){
-  const st=ls.get('dm-'+k,{});DS[k]={files:[],img:null,txt:st.txt||''};
-  ['tipo','lang','dest','ins'].forEach(f=>{if(st[f]!=null)$(`#${k}-${f}`).value=st[f]});
-  const save=()=>ls.set('dm-'+k,{tipo:$(`#${k}-tipo`).value,lang:$(`#${k}-lang`).value,dest:$(`#${k}-dest`).value,ins:$(`#${k}-ins`).value,txt:DS[k].txt});
+  const st=ls.get('dm-'+k,{});DS[k]={files:[],img:null,txt:st.txt||'',txt2:st.txt2||''};
+  ['tipo','lang','dest','ins'].forEach(f=>{if(st[f]!=null&&!(k==='concesion'&&f!=='dest'&&f!=='ins'&&st.v!==2))$(`#${k}-${f}`).value=st[f]});
+  const save=()=>ls.set('dm-'+k,{tipo:$(`#${k}-tipo`).value,lang:$(`#${k}-lang`).value,dest:$(`#${k}-dest`).value,ins:$(`#${k}-ins`).value,txt:DS[k].txt,txt2:DS[k].txt2,v:2});
   ['tipo','lang','dest','ins'].forEach(f=>$(`#${k}-${f}`).addEventListener('change',save));
-  if(k==='concesion'){const tl=()=>{if($('#concesion-tipo').value==='traduccion')$('#concesion-lang').value='en'};$('#concesion-tipo').addEventListener('change',tl)}
+  if(k==='concesion'){const tl=()=>{if($('#concesion-tipo').value==='traduccion')$('#concesion-lang').value='en';else if($('#concesion-tipo').value==='ambos')$('#concesion-lang').value='es'};$('#concesion-tipo').addEventListener('change',tl)}
   if(k==='cotiz'){$('#cotiz-tipo').addEventListener('change',()=>{if($('#cotiz-tipo').value==='fees')$('#cotiz-lang').value='en'})}
   if(DS[k].txt){$(`#${k}-out`).hidden=false;dmPaper(k,DS[k].txt)}
+  if(DS[k].txt2&&$(`#${k}-out2`)){$(`#${k}-out2`).hidden=false;dmPaper(k,DS[k].txt2,'2')}
   $(`#${k}-files`).onchange=async e=>{
     const fs=[...e.target.files];e.target.value='';$(`#${k}-fst`).textContent='Preparando…';
     for(const f of fs){
@@ -1761,7 +1769,14 @@ for(const[k,m]of Object.entries(DM)){
     try{
       const r=await sample(dmPrompt(k),{images:imgs.length?imgs:undefined,modelTier:'complex',cache:false,signal:dctl.signal,onText:({text})=>dmPaper(k,text)});
       DS[k].txt=r.text;save();dmPaper(k,r.text);
-      $(`#${k}-st`).textContent=r.truncated?'El documento se cortó; pide algo más breve o sube menos páginas.':'Listo. Revísalo abajo.';
+      const both=k==='concesion'&&$('#concesion-tipo').value==='ambos';
+      if(k==='concesion')$(`#${k}-out2`).hidden=!both;
+      if(both){
+        $(`#${k}-st`).textContent='Correo listo. Ahora la traducción al inglés…';setPaper('Pensando…',true,$(`#${k}-paper2`));
+        const r2=await sample(dmPrompt(k,{tipo:'traduccion',name:'Traducción al inglés del título (de cortesía)',lang:'en'}),{images:imgs.length?imgs:undefined,modelTier:'complex',cache:false,signal:dctl.signal,onText:({text})=>dmPaper(k,text,'2')});
+        DS[k].txt2=r2.text;save();dmPaper(k,r2.text,'2');
+      }
+      $(`#${k}-st`).textContent=r.truncated?'El documento se cortó; pide algo más breve o sube menos páginas.':both?'Listo: el correo y la traducción están abajo, cada uno con su botón de Word.':'Listo. Revísalo abajo.';
       $(`#${k}-out`).scrollIntoView({behavior:'smooth'});
     }catch(e){$(`#${k}-st`).textContent=errMsg(e);if(e?.text){DS[k].txt=e.text;dmPaper(k,e.text)}}
     b.disabled=false;$(`#${k}-stop`).hidden=true;
@@ -1771,17 +1786,25 @@ for(const[k,m]of Object.entries(DM)){
     if(ed.hidden){ed.value=DS[k].txt;ed.hidden=false;pa.hidden=true;$(`#${k}-edit`).textContent='Ver documento'}
     else{DS[k].txt=ed.value;save();ed.hidden=true;pa.hidden=false;dmPaper(k,ed.value);$(`#${k}-edit`).textContent='Editar texto'}};
   $(`#${k}-copy`).onclick=async()=>{try{await navigator.clipboard.writeText(cur().replace(/\*\*\*|\*\*/g,'').replace(/\[\[SIGNO\]\]/g,'[Diseño]'));$(`#${k}-st2`).textContent='Copiado.'}catch{$(`#${k}-st2`).textContent='No se pudo copiar.'}};
-  $(`#${k}-word`).onclick=()=>{const t=cur();if(!t.trim())return;const tp=$(`#${k}-tipo`).value,lab=typeof m.lab==='string'?m.lab:m.lab[tp];
+  $(`#${k}-word`).onclick=()=>{const t=cur();if(!t.trim())return;const tp=$(`#${k}-tipo`).value,lab=typeof m.lab==='string'?m.lab:m.lab[tp];if(tp==='ambos'){saveWord(t,`Concesion Correo ${$(`#${k}-dest`).value}`,$(`#${k}-st2`),DS[k].img);return}
     saveWord(t,`${lab} ${$(`#${k}-tipo`).selectedOptions[0].text.split(' (')[0]} ${$(`#${k}-dest`).value}`,$(`#${k}-st2`),DS[k].img)};
+  if(k==='concesion'){
+    const cur2=()=>{const ed=$(`#${k}-editor2`);if(!ed.hidden){DS[k].txt2=ed.value;save()}return DS[k].txt2};
+    $(`#${k}-edit2`).onclick=()=>{const ed=$(`#${k}-editor2`),pa=$(`#${k}-paper2`);
+      if(ed.hidden){ed.value=DS[k].txt2;ed.hidden=false;pa.hidden=true;$(`#${k}-edit2`).textContent='Ver documento'}
+      else{DS[k].txt2=ed.value;save();ed.hidden=true;pa.hidden=false;dmPaper(k,ed.value,'2');$(`#${k}-edit2`).textContent='Editar texto'}};
+    $(`#${k}-copy2`).onclick=async()=>{try{await navigator.clipboard.writeText(cur2().replace(/\*\*\*|\*\*/g,'').replace(/\[\[SIGNO\]\]/g,'[Design]'));$(`#${k}-st3`).textContent='Copiado.'}catch{$(`#${k}-st3`).textContent='No se pudo copiar.'}};
+    $(`#${k}-word2`).onclick=()=>{const t=cur2();if(!t.trim())return;saveWord(t,`Traduccion titulo ${$(`#${k}-dest`).value}`,$(`#${k}-st3`),DS[k].img)};
+  }
   $(`#${k}-new`).onclick=e=>{const bt=e.target;if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='¿Empezar de nuevo?';return}
-    bt.dataset.sure='';bt.textContent='Nuevo';DS[k]={files:[],img:null,txt:''};$(`#${k}-dest`).value='';$(`#${k}-ins`).value='';save();dmFiles(k);$(`#${k}-out`).hidden=true;
+    bt.dataset.sure='';bt.textContent='Nuevo';DS[k]={files:[],img:null,txt:'',txt2:''};if($(`#${k}-out2`))$(`#${k}-out2`).hidden=true;$(`#${k}-dest`).value='';$(`#${k}-ins`).value='';save();dmFiles(k);$(`#${k}-out`).hidden=true;
     if(m.img)$(`#${k}-ist`).textContent='Si subes el título en PDF, el diseño se toma solo de ahí. También puedes subir una imagen.';window.scrollTo(0,0)};
 }
 function dmFiles(k){
   const names=[...new Set(DS[k].files.map(x=>x.n.replace(/ (p\.\d+|\(texto\))$/,'')))];
   $(`#${k}-fst`).innerHTML=names.length?names.map(n=>`${esc(n)} <button class="btn" data-rm="${esc(n.split(' ')[0])}" style="min-height:30px;padding:2px 10px">Quitar</button>`).join(' · '):'';
 }
-function dmPaper(k,txt){const pa=$(`#${k}-paper`);setPaper(String(txt).replace(/\*{0,3}\[\[SIGNO\]\]\*{0,3}/g,"SIGNOxIMG"),false,pa);const im=DS[k]?.img;pa.innerHTML=pa.innerHTML.replace(/SIGNOxIMG/g,im?`<img alt="Diseño del signo" src="${im.url}" style="max-height:120px;max-width:180px;vertical-align:middle">`:"<i>[Diseño del signo: sube el título en PDF o la imagen]</i>")}
+function dmPaper(k,txt,sf=''){const pa=$(`#${k}-paper${sf}`);setPaper(String(txt).replace(/\*{0,3}\[\[SIGNO\]\]\*{0,3}/g,"SIGNOxIMG"),false,pa);const im=DS[k]?.img;pa.innerHTML=pa.innerHTML.replace(/SIGNOxIMG/g,im?`<img alt="Diseño del signo" src="${im.url}" style="max-height:120px;max-width:180px;vertical-align:middle">`:"<i>[Diseño del signo: sube el título en PDF o la imagen]</i>")}
 function showSigno(k,msg){
   $(`#${k}-ist`).innerHTML=`<img alt="Signo" src="${DS[k].img.url}" style="max-height:70px;vertical-align:middle;border:1px solid var(--line);background:#fff;padding:4px"> ${esc(msg)} <button class="btn" id="${k}-imgx" style="min-height:32px;padding:2px 10px">Quitar</button>`;
   $(`#${k}-imgx`).onclick=()=>{DS[k].img=null;$(`#${k}-ist`).textContent='Sin imagen: en el Word irá un marcador.'};
@@ -1802,14 +1825,14 @@ async function toPng(f){
   cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bm,0,0,cv.width,cv.height);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));return{blob,w:cv.width,h:cv.height,url:URL.createObjectURL(blob)};
 }
-function dmPrompt(k){
-  const m=DM[k],tp=$(`#${k}-tipo`),lang=$(`#${k}-lang`).value,hoy=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+function dmPrompt(k,ov){
+  const m=DM[k],tsel=$(`#${k}-tipo`),amb=tsel.value==='ambos',tp={value:ov?.tipo||(amb?'reporte':tsel.value),text:ov?.name||(amb?'Correo de concesión al cliente':tsel.selectedOptions[0].text)},lang=ov?.lang||$(`#${k}-lang`).value,hoy=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
   const textos=DS[k].files.filter(x=>x.t).map(x=>`=== ${x.n} ===\n${x.t}`).join('\n\n');
   const nimg=DS[k].files.filter(x=>x.b).length;
   const tarifas=k==='cotiz'?(DESP.tarifas?`\n\nTARIFAS DEL DESPACHO (úsalas tal cual; lo que no esté aquí va como [MONTO: confirmar]):\n${DESP.tarifas}`:'\n\nTARIFAS DEL DESPACHO: no se han capturado en el Perfil del despacho. Usa [MONTO: confirmar] en todos los montos que no vengan en las indicaciones.'):'';
   const extra=k==='concesion'?(tp.value==='traduccion'?`\nSi el registro tiene diseño, pon una línea que diga exactamente [[SIGNO]] donde va el diseño${DS[k].img?' (el usuario subió la imagen; se insertará ahí)':' (el usuario no subió imagen; se mostrará un marcador)'}.`:`\nFila Logo: si el registro tiene diseño (marca mixta, innominada, tridimensional o con logotipo), la celda debe decir exactamente [[SIGNO]], sin negritas ni otro texto; ahí se inserta la imagen del diseño. Solo si es nominativa escribe n/a.`):'';
   return`Eres un abogado senior de propiedad intelectual en México que redacta para el despacho. Fecha de hoy: ${hoy}.
-TAREA: redacta "${tp.selectedOptions[0].text}" ${lang==='bi'?'BILINGÜE A DOBLE COLUMNA: todo el documento como tabla de dos columnas, español | inglés, una fila por párrafo':'en '+(lang==='en'?'INGLÉS':'ESPAÑOL')}.${extra}
+TAREA: redacta "${tp.text}" ${lang==='bi'?'BILINGÜE A DOBLE COLUMNA: todo el documento como tabla de dos columnas, español | inglés, una fila por párrafo':'en '+(lang==='en'?'INGLÉS':'ESPAÑOL')}.${extra}
 Cliente o destinatario: ${$(`#${k}-dest`).value.trim()||'(no indicado: usa marcador)'}.
 Indicaciones del usuario: ${$(`#${k}-ins`).value.trim()||'(ninguna)'}
 
