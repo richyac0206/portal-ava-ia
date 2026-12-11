@@ -959,10 +959,16 @@ FIELDS.forEach(k=>$('#f-'+k).addEventListener('input',()=>{if(S.data)S.data[k]=$
 const IMP_LINKS=[['Marcanet 2.0 (IMPI)','https://marcanet2.impi.gob.mx/'],['TMview','https://www.tmdn.org/tmview/'],['Global Brand Database (OMPI)','https://branddb.wipo.int/']];
 function renderImpLinks(){
   const l=[...IMP_LINKS];if($('#f-origen').value==='OMPI')l.push(['Madrid Monitor (OMPI)','https://www3.wipo.int/madrid/monitor/']);
-  const num=$('#f-expediente').value.trim();
-  $('#implinks').innerHTML=l.map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')+(num?`<button class="btn" id="impcopy">Copiar No. ${esc(num)}</button>`:'');
+  const nums=impNums();
+  $('#implinks').innerHTML=l.map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')+(nums.length?`<button class="btn p" id="impcopy">Copiar números para el Conector (${nums.length})</button><p class="st" style="flex-basis:100%;margin:6px 0 0">${esc(nums.join(' · '))}. En el Conector Marcanet 2.0: "Oficio: expediente y anterioridades" → pega → Traer fichas → Copiar todas para AVA → pégalas abajo y presiona "Leer ficha del IMPI".</p>`:'');
 }
-$('#implinks').onclick=async e=>{if(e.target.id!=='impcopy')return;try{await navigator.clipboard.writeText($('#f-expediente').value.trim());$('#impst2').textContent='Número copiado.'}catch{$('#impst2').textContent='Copia el número desde el campo Expediente.'}};
+/* the oficio's own file plus every cited prior mark, as the connector expects them */
+function impNums(){
+  const out=[],num=$('#f-expediente').value.replace(/\D/g,'');if(num)out.push('Exp. '+num);
+  for(const a of (S.data?.anterioridades||[])){const r=String(a.registro||'').replace(/\D/g,''),s=String(a.solicitud||'').replace(/\D/g,'');if(r)out.push('Reg. '+r);else if(s)out.push('Exp. '+s)}
+  return[...new Set(out)];
+}
+$('#implinks').onclick=async e=>{if(e.target.id!=='impcopy')return;try{await navigator.clipboard.writeText(impNums().join('\n'));$('#impst2').textContent='Números copiados. Pégalos en el Conector Marcanet 2.0.'}catch{$('#impst2').textContent='No se pudo copiar; escribe los números en el Conector.'}};
 ['f-origen','f-expediente'].forEach(id=>$('#'+id).addEventListener('input',renderImpLinks));
 S.imp=[];
 $('#impfiles').onchange=async e=>{
@@ -985,10 +991,10 @@ $('#impgo').onclick=async()=>{
   const b=$('#impgo');b.disabled=true;$('#impst2').textContent='Leyendo la ficha…';
   const d=datos();
   const prompt=`Eres un abogado de marcas en México. ${S.imp.length?'Las imágenes son capturas de la consulta pública de expedientes del IMPI u otra base oficial (Marcanet, TMview, Global Brand Database o Madrid Monitor).':''}${txt?' Abajo va el texto copiado de esa ficha.':''}
-Extrae solo lo que conste en la ficha; no inventes ni completes por inferencia. Puede ser la ficha del expediente del oficio o la de una marca citada como anterioridad.
+Extrae solo lo que conste en la ficha; no inventes ni completes por inferencia. Puede ser la ficha del expediente del oficio, la de una marca citada como anterioridad, o VARIAS fichas juntas (separadas por "=====", del Conector Marcanet 2.0): la del expediente del oficio va en "campos" y cada anterioridad en "anterioridades", con su número de registro y de solicitud, titular, clase, productos completos, estatus, vigencia y fechas de presentación y registro. En "notas" de cada anterioridad apunta lo útil para la estrategia: registro con más de 3 años sin declaración de uso visible en los trámites (posible caducidad), vigencia vencida o próxima, solicitud abandonada o en trámite, titular relacionado con el cliente.
 Expediente del oficio: ${d.expediente||'(desconocido)'}; signo: ${d.signo||'(desconocido)'}.
 Responde SOLO con JSON:
-{"es_expediente_del_oficio":true,"campos":{"expediente":"","signo":"","tipo_signo":"","titular":"","clases":"","productos_servicios":"","fecha_presentacion":"AAAA-MM-DD","estatus":"","apoderado":"","registro_internacional":""},"anterioridades":[{"signo":"","solicitud":"","registro":"","titular":"","clase":"","productos":"","estatus":"","vigencia":""}],"nota":""}
+{"es_expediente_del_oficio":true,"campos":{"expediente":"","signo":"","tipo_signo":"","titular":"","clases":"","productos_servicios":"","fecha_presentacion":"AAAA-MM-DD","estatus":"","apoderado":"","registro_internacional":""},"anterioridades":[{"signo":"","solicitud":"","registro":"","titular":"","clase":"","productos":"","estatus":"","vigencia":"","fecha_presentacion":"","fecha_registro":"","notas":""}],"nota":""}
 Si la ficha es de una anterioridad, deja "campos" vacíos y ponla en "anterioridades". Campos sin dato: "".${txt?'\n\nTEXTO DE LA FICHA:\n'+txt.slice(0,40000):''}`;
   try{
     const r=await sample.json(prompt,{images:S.imp.length?S.imp:undefined,modelTier:'default'});
@@ -1179,7 +1185,7 @@ ${tarea}
 ${omp?'ORIGEN: designación de México en un registro internacional (Protocolo de Madrid, vía OMPI). Aplica sus reglas: notificación conforme al Protocolo de Madrid, división por clases, destinatario habitual un corresponsal extranjero.':'ORIGEN: solicitud nacional ante el IMPI.'}
 ${imgNote()} Úsalas para citas textuales exactas.
 
-DATOS DEL OFICIO (revisados por el abogado):
+${(d.anterioridades||[]).some(a=>a.productos||a.estatus||a.vigencia)?'Las anterioridades traen datos de la base del IMPI (Marcanet 2.0): productos, estatus, vigencia, fechas y notas. Úsalos en el análisis de cada objeción y en la estrategia (comparación de productos, limitación, carta de consentimiento o coexistencia con el titular, caducidad por falta de uso o de declaración de uso, nulidad, solicitud abandonada) y di que provienen de la consulta a Marcanet 2.0.\n\n':''}DATOS DEL OFICIO (revisados por el abogado):
 ${JSON.stringify(d,null,1)}
 
 PLAZOS: ${plazoTexto()}

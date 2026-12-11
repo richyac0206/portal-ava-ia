@@ -83,6 +83,21 @@ const MARCANET = (() => {
     };
   }
 
+  // Ficha por número: "Reg. 1234567" busca por número de registro; "Exp. 1234567" o un número solo, por expediente.
+  async function porNumero(txt) {
+    const s = String(txt).trim(), num = s.replace(/\D/g, '');
+    if (!num) throw new Error('Número vacío');
+    const esReg = /^\s*(reg|r\b|registro)/i.test(s);
+    const d = await post('search/simple', { UseNameSimilarity: false, UseSynonyms: false, SearchGroup: { SubGroups: [{ GroupOperator: 1, SubGroups: [], Conditions: [{ Type: 0, Field: esReg ? 'REGISTRO' : 'EXPEDIENTE', Operator: 0, Value: num }] }], GroupOperator: 0, Conditions: [] }, OrderBy: null, NumeroPagina: 1, LargoPagina: 5 });
+    const g = (d.Results || []).map(r => r.DatosGenerales || {}).find(g => String(esReg ? g.Registro : g.Expediente) === num);
+    if (!g) throw new Error(`${esReg ? 'registro' : 'expediente'} no encontrado`);
+    const e = await expediente(g.IdTipoSolicitud || 1, g.AnoSolicitud || 1985, g.Expediente);
+    e.consulta = (esReg ? 'Reg. ' : 'Exp. ') + num;
+    if (!e.estatus) e.estatus = g.Estatus || '';
+    if (!e.signo) e.signo = g.Denominacion || '(diseño sin denominación)';
+    return e;
+  }
+
   const f = s => (s ? String(s).slice(0, 10) : '');
   function norm(r) {
     const g = r.DatosGenerales || {};
@@ -103,7 +118,7 @@ const MARCANET = (() => {
     return [head, ...rows].join('\n');
   }
   function fichaParaAVA(e) {
-    return `FICHA MARCANET 2.0 (IMPI)
+    return `FICHA MARCANET 2.0 (IMPI)${e.consulta ? ' · consultado como ' + e.consulta : ''}
 Expediente: ${e.expediente}
 Registro: ${e.registro}
 Registro internacional: ${e.registro_internacional}
@@ -123,6 +138,6 @@ Códigos de Viena: ${e.viena}
 Oficios y promociones: ${e.tramites.length ? '\n- ' + e.tramites.join('\n- ') : '(sin datos públicos)'}`;
   }
 
-  return { simple, fonetica, expediente, textoParaAVA, fichaParaAVA };
+  return { simple, fonetica, expediente, porNumero, textoParaAVA, fichaParaAVA };
 })();
 if (typeof window !== 'undefined') window.MARCANET = MARCANET;

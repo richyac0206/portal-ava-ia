@@ -16,7 +16,8 @@ Extensión para Chrome o Edge que consulta **Marcanet 2.0 (IMPI)** directamente 
 
 ## Uso con AVA IA
 - **Búsqueda de viabilidad:** busca, deja marcados los antecedentes relevantes, **Copiar marcados para AVA** y pégalo en AVA IA → Búsqueda → "pega aquí el texto de los resultados".
-- **Fichas de antecedentes u oficios:** botón **Ficha** → **Copiar ficha para AVA** y pégala en AVA IA → Nuevo oficio → "Completar con la base del IMPI".
+- **Oficios (expediente y todas las anterioridades de un jalón):** en AVA IA → Oficios, después de leer el oficio, botón **Copiar números para el Conector**. En el Conector, sección **"Oficio: expediente y anterioridades"**: pega, **Traer fichas** (busca por número de expediente o de registro) y **Copiar todas para AVA**. Pégalas en AVA IA → "Completar con la base del IMPI" → **Leer ficha del IMPI**: el portal propone titular, clases, productos, estatus y vigencia del expediente y de cada anterioridad, con notas para la estrategia (por ejemplo, posible caducidad).
+- **Fichas sueltas:** botón **Ficha** → **Copiar ficha para AVA** y pégala en AVA IA → Nuevo oficio → "Completar con la base del IMPI".
 
 ## Importante
 - Usa los mismos servicios públicos que la página de Marcanet 2.0. No son una API documentada: si el IMPI cambia la página, hay que ajustar `marcanet.js`.

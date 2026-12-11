@@ -56,4 +56,19 @@ $('#cpf').onclick = () => copiar(MARCANET.fichaParaAVA(FICHA), $('#st'));
 $('#goe').onclick = () => { const n = $('#ne').value.replace(/\D/g, ''); if (n) ficha(1, 1985, n, $('#ste')); };
 $('#q').onkeydown = $('#cl').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
 
+let LOTE = [];
+$('#golote').onclick = async () => {
+  const nums = $('#lote').value.split(/[\n;]+/).map(s => s.trim()).filter(s => /\d{4,}/.test(s));
+  if (!nums.length) { $('#stl').textContent = 'Pega al menos un número.'; return; }
+  $('#golote').disabled = true; $('#cplote').disabled = true; LOTE = []; const fallas = [];
+  for (const [i, n] of nums.entries()) {
+    $('#stl').textContent = `Consultando ${i + 1} de ${nums.length}: ${n}…`;
+    try { LOTE.push(await MARCANET.porNumero(n)); } catch (e) { fallas.push(`${n} (${e.message})`); }
+    await new Promise(r => setTimeout(r, 500));
+  }
+  $('#stl').textContent = `${LOTE.length} ficha(s) listas.` + (fallas.length ? ' Sin resultado: ' + fallas.join(' · ') : '');
+  $('#golote').disabled = false; $('#cplote').disabled = !LOTE.length;
+  if (LOTE.length) { $('#ficha').textContent = LOTE.map(MARCANET.fichaParaAVA).join('\n\n'); $('#vidoc').href = LOTE[0].vidoc; $('#fc').hidden = false; }
+};
+$('#cplote').onclick = () => copiar(LOTE.map(MARCANET.fichaParaAVA).join('\n\n=====\n\n'), $('#stl'));
 chrome.storage?.local.get('ultima').then(r => { if (r?.ultima) { $('#q').value = r.ultima.q; $('#cl').value = r.ultima.cl; $('#modo').value = r.ultima.modo; } });
