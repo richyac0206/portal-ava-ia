@@ -105,13 +105,14 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   <button class="nv" data-v="busqueda">Búsqueda</button>
   <button class="nv" data-v="clasif">Clasificación</button>
   <button class="nv" data-v="consultas">Consultas</button>
+  <p class="navh">Documentos</p>
+  <button class="nv" data-v="concesion">Reportes de concesión</button>
+  <button class="nv" data-v="cartas">Cartas frecuentes</button>
+  <button class="nv" data-v="cotiz">Cotizaciones</button>
+  <button class="nv" data-v="memos">Memos y noticias</button>
+  <button class="nv" data-v="revk">Revisión de contratos</button>
   <p class="navh">Próximamente</p>
   <button class="nv" data-v="p-contratos">Contratos <small>Pronto</small></button>
-  <button class="nv" data-v="p-concesion">Reportes de concesión <small>Pronto</small></button>
-  <button class="nv" data-v="p-cartas">Cartas frecuentes <small>Pronto</small></button>
-  <button class="nv" data-v="p-cotiz">Cotizaciones <small>Pronto</small></button>
-  <button class="nv" data-v="p-revk">Revisión de contratos <small>Pronto</small></button>
-  <button class="nv" data-v="p-memos">Memos y noticias <small>Pronto</small></button>
   <button class="nv" data-v="p-clientes">Clientes <small>Pronto</small></button>
   <button class="nv" data-v="p-vobo">Visto bueno <small>Pronto</small></button>
   <p class="navh">Configuración</p>
@@ -140,6 +141,10 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   <button class="tile" data-v="busqueda"><b>Búsqueda de viabilidad</b><span>Clases, criterios para Marcanet e informe de riesgos</span></button>
   <button class="tile" data-v="clasif"><b>Clasificación Niza</b><span>Clases y redacción aceptable para el IMPI</span></button>
   <button class="tile" data-v="consultas"><b>Consulta jurídica</b><span>Pregunta sobre PI o derecho, con adjuntos</span></button>
+  <button class="tile" data-v="concesion"><b>Concesión y traducción</b><span>Título del IMPI → correo al cliente y traducción al inglés</span></button>
+  <button class="tile" data-v="cartas"><b>Cartas frecuentes</b><span>Entrega, consentimiento, debido uso y obligaciones</span></button>
+  <button class="tile" data-v="cotiz"><b>Cotización</b><span>Propuesta de estrategia y honorarios, en español o inglés</span></button>
+  <button class="tile" data-v="memos"><b>Memo o noticia</b><span>De la publicación en el DOF al memo para clientes</span></button>
  </div>
  <div class="card">
   <h2>Tu trabajo este mes</h2>
@@ -164,10 +169,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
    <div><label for="d-correo">Correo para notificaciones del IMPI</label><input type="text" id="d-correo" inputmode="email"></div>
    <div><label for="d-ref">Prefijo de referencias internas (opcional)</label><input type="text" id="d-ref" placeholder="Ejemplo: TM"></div>
    <div class="full"><label for="d-autorizados">Personas autorizadas (art. 19 LFPA)</label><textarea id="d-autorizados" style="min-height:70px"></textarea></div>
+   <div class="full"><label for="d-tarifas">Tarifas del despacho (para Cotizaciones)</label><textarea id="d-tarifas" placeholder="Ejemplo: Solicitud de marca, por clase: MXN [monto] (incluye IVA y derechos). Búsqueda fonética, por marca y clase: MXN [monto]. Fee schedule en USD: …"></textarea></div>
   </div>
   <div class="row"><button class="btn p" id="d-save">Guardar perfil</button><span class="st" id="d-st"></span></div>
  </div>
 </section>
+
+<div id="dm-views"></div>
 
 <section id="v-prox" hidden>
  <div class="card">
@@ -485,18 +493,249 @@ const S={pages:[],data:null,docs:{},obs:{},cur:null,profiles:[],editId:null};
 const LS='oficio-app.v1';
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LS+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch{}}};
 
+/* ---------- document modules (concesión, cartas, cotizaciones, memos, revisión de contratos) ----------
+   One engine: type + language + recipient + instructions + files → Claude → paper → Word.
+   Each module has its own base guide (written from the firm's templates, with client data replaced by placeholders)
+   and accepts the user's own styles from Mis estilos. */
+const G_CONCESION=`GUÍA BASE · REPORTES DE CONCESIÓN Y TRADUCCIÓN DEL TÍTULO
+
+A. CORREO DE CONCESIÓN AL CLIENTE (español)
+Asunto (primera línea, negritas cursivas): ***MÉXICO - Certificado de Registro "[SIGNO]" en clase [NN], propiedad de [TITULAR].***
+Debajo, en negritas cursivas: ***Su Referencia: [SU REFERENCIA o "Favor de proporcionar."]*** y ***Nuestra Referencia: [REF].***
+Saludo: "Estimada [Nombre]," / "Estimado [Nombre],".
+"Espero que al momento del presente correo te encuentres bien."
+"Tenemos el agrado de informarte que hemos recibido el certificado de registro correspondiente a la marca de referencia. A continuación, te compartimos la información detallada correspondiente al registro:"
+Tabla de dos columnas (primera columna en negritas), en este orden:
+| Marca: | "[SIGNO]" (si es solo diseño: n/a) |
+| Logo: | [[SIGNO]] si hay diseño; n/a si es nominativa |
+| Fecha de Presentación: | [fecha en letra: 13 de agosto de 2025] |
+| Clase: | [NN] |
+| Productos/Servicios: | [lista del título en minúsculas con mayúscula inicial] |
+| No. de Solicitud: | [expediente] |
+| No. de Registro: | [registro] |
+| Fecha de Concesión: | [fecha del título] |
+| Fecha de Declaración de Uso | [fecha] (Plazo de gracia: [fecha]) |
+| Fecha de Renovación: | [fecha] (Plazo de gracia: [fecha]) |
+"Adjunto encontrarás el certificado de registro original."
+"Sin más por el momento, quedamos atentos a tus comentarios."
+"Saludos,"
+Firma con el nombre de quien envía (de las indicaciones o del perfil del despacho; si no, [FIRMA]).
+
+B. CORREO DE CONCESIÓN AL CLIENTE (inglés)
+Subject: ***MÉXICO - Trademark Registration Certificate for the Trademark "[MARK]" in class [NN], owned by [OWNER].*** (si es solo diseño: "(logo)")
+***Your Ref.: [REF or "Please provide."]*** / ***Our Ref: [REF].***
+"Dear [Name]," / "We hope this email finds you well."
+"We are pleased to inform you that the trademark has been successfully registered in Mexico. Please find below the details of the trademark registration:"
+Tabla, en este orden: Trademark: | Logo: | Filing Date: | Application No.: | Registration Date: | Registration No.: | Class: | Products/Services: | Declaration of Use: | Renewal Date:
+Fechas en inglés: "July 21, 2026"; "December 01, 2029 (Grace Period: March 01, 2030)". Productos traducidos al inglés con la terminología de la Clasificación de Niza, en minúsculas con mayúscula inicial.
+"The original certificate is attached for your reference." / "We remain at your disposal for any comments." / "Best Regards,"
+
+CÁLCULO DE FECHAS (muéstralas ya calculadas):
+- Fecha de concesión = fecha de expedición del título ("CIUDAD DE MÉXICO, A ...").
+- Declaración de uso = concesión + 3 años; plazo de gracia = 3 meses después de esa fecha.
+- Renovación = fecha de vigencia del título (concesión + 10 años); plazo de gracia = 6 meses después.
+
+C. TRADUCCIÓN AL INGLÉS DEL TÍTULO (de cortesía)
+Reproduce el contenido del título en inglés, en el mismo orden, SIN sellos, logotipos, escudos, códigos de barras, cadena de firma electrónica ni barras de color del IMPI o de la Secretaría de Economía.
+# (TRANSLATION)
+# TRADEMARK REGISTRATION CERTIFICATE
+>> **Registration [No.]**
+(línea vacía)
+Si el registro tiene diseño, una línea que diga exactamente [[SIGNO]]. Si es nominativa, la denominación como título: # [DENOMINACIÓN]
+(línea vacía)
+Campos, cada uno en su párrafo, etiqueta en mayúsculas y negritas:
+**APPLICATION:** [No.]
+**FILING DATE:** [Month/DD/YYYY hh:mm:ss AM/PM, como "July/20/2026 10:38:14 AM"]
+**EFFECTIVE DATE:** [Month/DD/YYYY, la "FECHA DE VIGENCIA"]
+**OWNER:** [titular tal como aparece]
+**OWNER ADDRESS:** [domicilio; traduce solo el nombre del país: MEXICO, FRANCE…]
+**CLASS:** [NN]
+**PRODUCTS/SERVICES:** [traducción en MAYÚSCULAS con terminología Niza; conserva corchetes y punto y coma]
+Si el título trae códigos de Viena: **TOTAL VIENNA CODES:** [n] y **VIENNA CODES:** [códigos]
+(línea vacía)
+Leyendas legales traducidas, en párrafos separados, con estas fórmulas:
+"The printing of the distinctive sign on this certificate may present variations in color tones with respect to the one submitted in the registration application." (solo si el título trae esa leyenda)
+"The referenced registration is granted pursuant to Articles 1, 2, Section I, 5, Section I, 230, and 231 of the Federal Law for the Protection of Industrial Property."
+"In accordance with Article 178 of the Federal Law for the Protection of Industrial Property, this registration is valid for a term of ten years counted from the date of its grant and may be renewed for periods of the same duration, under the terms established in Articles 233 and 237 of the same Legal Statute."
+Párrafo de fundamentos de quien firma: tradúcelo completo y fiel ("The undersigned signs this title based on FIRST and FOURTH TRANSITORY articles, …"; fracción = section; inciso = subsection; subíndice = subscript; guion = dash; según corresponda = as applicable; Reglamento = Regulations; Estatuto Orgánico = Organic Statute; Acuerdo Delegatorio de Facultades = Agreement Delegating Powers; Diario Oficial de la Federación = Official Gazette of the Federation).
+"The aforementioned Legal Ordinances, as well as their respective Decrees, Agreements, Clarifications and Explanatory Notes that reformed, added or repealed them, as applicable, were duly published in the Official Gazette of the Federation, specifying that they are in force as of the date of issuance of this title."
+"This electronic document has been signed using the advanced electronic signature by the competent public servant, supported by a valid digital certificate on the date of its preparation, and is valid in accordance with the provisions of articles 7 and 9, section I of the Advanced Electronic Signature Law; 12 of its Regulations, as well as 69-C of the Federal Administrative Procedure Law."
+(línea vacía)
+# MEXICO CITY, [MONTH DD, YYYY]
+# [cargo de quien firma, traducido: COORDINADOR DEPARTAMENTAL DE EXAMEN DE MARCAS = DEPARTMENTAL COORDINATOR OF TRADEMARK EXAMINATION; RECEPCIÓN Y CONTROL DE DOCUMENTOS = DOCUMENT RECEPTION AND CONTROL]
+# [nombre de quien firma, tal cual]
+Si los productos continúan en otra hoja, agrega "Continuation of Products and Services" / "Class [NN]" con el resto, en el mismo orden que el original.
+Cierra con un párrafo en cursiva: *Courtesy translation for information purposes only. The official document is the original certificate issued in Spanish by the Mexican Institute of Industrial Property.*`;
+
+const G_CARTAS=`GUÍA BASE · CARTAS FRECUENTES
+
+Formato general: lugar y fecha alineados a la derecha (">> Ciudad de México, a [DD] de [mes] de [AAAA]."); destinatario en negritas (razón social), "At'n: [NOMBRE]" y domicilio, cada dato en su línea; "Ref: [asunto]." en negritas; cuerpo justificado; cierre "Sin más por el momento, quedamos a sus órdenes para cualquier duda o aclaración al respecto."; "Atentamente,"; firma.
+
+1. CARTA DE ENTREGA DE DOCUMENTOS
+Ref: Entrega de documentos.
+"Por medio del presente les hacemos constar la entrega de los documentos que a continuación se señalan:"
+Lista numerada; cada documento descrito completo: tipo de documento (certificado original, copia certificada, ejemplar firmado en original…), objeto (obra, marca, escritura), denominación entre comillas, número de registro o de escritura y fecha, y anexos (por ejemplo "adjunto con su respectivo ejemplar de la obra (CD)").
+Cierre estándar, "Atentamente," y firma; al final "Recibido por: ______________________", "Nombre:", "Fecha:".
+
+2. CARTA CONSENTIMIENTO (coexistencia, art. 173 LFPPI)
+# CARTA CONSENTIMIENTO
+Considerandos, cada uno en un párrafo que empieza con "Considerando que":
+- [OTORGANTE] (en lo sucesivo "[ALIAS]") es una sociedad mercantil de nacionalidad [ ] constituida conforme a [ ], titular en México de los registros No. [No.] "[SIGNO]" en la clase [NN] (enumera todos); los productos o servicios se describen en el Anexo A.
+- [SOLICITANTE] (en lo sucesivo "[ALIAS]") es titular de las solicitudes No. [No.] "[SIGNO]" en la clase [NN] (enumera todas).
+- Los registros del otorgante fueron citados como anterioridades oponibles a esas solicitudes.
+"Con fundamento en lo dispuesto por el penúltimo párrafo del artículo 173 de la Ley Federal de Protección a la Propiedad Industrial, así como por las demás disposiciones legales y reglamentarias aplicables, [OTORGANTE], por medio de la presente, otorga expresamente a [SOLICITANTE] su consentimiento para el uso y el registro en México de las siguientes solicitudes de registro de marca:" y lista "Solicitud No. [No.] "[SIGNO]", en clase [NN];".
+Párrafos de: razón de la coexistencia (mismo grupo empresarial, origen empresarial común, o productos/servicios y canales distintos) y ausencia de riesgo de confusión; alcance (se otorga exclusivamente respecto de las solicitudes identificadas y no implica transmisión, cesión, licencia o renuncia de derechos, que el otorgante conserva); petición al IMPI de tomar nota, continuar el trámite y conceder los registros.
+Bloques de firma para cada parte: nombre en mayúsculas, línea "_________________________________", razón social, "Representada por: [*]", "Fecha: [*]"; dos TESTIGOS con "Nombre:" y "Domicilio:". Agrega "Anexo A" con los productos/servicios si se proporcionan.
+
+3. DEBIDO USO DE LAS MARCAS (documento informativo para el cliente)
+# DEBIDO USO DE LAS MARCAS
+Párrafos, en este orden y con este contenido: las marcas como activos más importantes y responsabilidad de empleados, clientes, franquiciatarios y licenciatarios de protegerlas; el mal uso por el titular puede hacer perder el carácter distintivo; el símbolo ® (qué significa, colocarlo al final de toda marca registrada desde la primera mención; asterisco con nota al pie cuando no esté disponible); el uso indebido empieza por el titular (memorandos, correspondencia, correos masivos y comunicaciones internas); usar la marca exactamente como se registró (sin abreviar, deformar ni cambiar tipografía, forma o color; no combinar marcas); no confundir marca con denominación o razón social (definiciones de cada una; la razón social no lleva ®); destacar la marca (mayúsculas, comillas, cursivas o tipografía distintiva); usarla como adjetivo acompañada del nombre genérico del producto; no usarla en posesivo, plural, con guiones o apóstrofos, ni con la palabra "tipo"; diferencia entre ® y ©. NOTA final sobre el registro de las marcas en la base de datos de la autoridad aduanera para combatir la importación de productos falsificados, con la recomendación de mantenerla actualizada.
+Si se indica el cliente y sus marcas, menciónalos en los ejemplos.
+
+4. PRINCIPALES OBLIGACIONES DEL TITULAR DE UNA MARCA
+# PRINCIPALES OBLIGACIONES QUE SE DEBEN CUMPLIR COMO TITULAR DE UNA MARCA
+Párrafo inicial: "Con el objeto de utilizar debidamente los signos distintivos en nuestro país conforme a la Ley Federal de Protección a la Propiedad Industrial (LFPPI), los titulares deberán observar las siguientes reglas:"
+Lista numerada: declaración de uso real y efectivo (qué es uso efectivo); plazo: dentro de los tres meses posteriores al tercer aniversario de la concesión y en cada renovación, o el registro caduca; vigencia de diez años renovable indefinidamente con nueva declaración de uso; evitar que la marca se vuelva genérica o de uso común; usarla como se registró (modificaciones que alteren el carácter distintivo requieren nueva solicitud); licencia por escrito cuando la explote un tercero y recomendación de inscribirla ante el IMPI para efectos frente a terceros; leyendas "Marca Registrada", "M.R." o ® para conservar las acciones civiles y penales; la marca debe aparecer en pedidos y facturas para acreditar el uso; avisos al IMPI (cambio de denominación, fusión, nuevo domicilio del titular o del establecimiento, licencias, transmisiones).
+
+5. OTRA CARTA
+Sigue el formato general y lo que indiquen las instrucciones.`;
+
+const G_COTIZ=`GUÍA BASE · COTIZACIONES
+
+A. PROPUESTA DE ESTRATEGIA Y HONORARIOS (cliente directo, español; tuteo si es persona física, "ustedes" si es empresa o equipo)
+>> [DD] de [mes] de [AAAA]
+**[NOMBRE DEL CLIENTE EN MAYÚSCULAS]**
+Vía electrónica.
+**Ref: Estrategia de Protección Intelectual.**
+"Estimada [Nombre]," / "Estimado equipo de [Empresa],"
+"De acuerdo con lo platicado en nuestra última conversación, estimamos pertinente e importante que revises los siguientes temas:"
+Secciones con título en mayúsculas y negritas terminado en punto. Las habituales:
+**MARCAS.** "Para lograr una efectiva protección de tu marca, recomendamos solicitar ante el Instituto Mexicano de la Propiedad Industrial (IMPI), la protección de la marca [SIGNO] (con y sin diseño/logo) en las siguientes clases:" y una línea por clase: "**Clase [NN]:** [descripción en términos aceptables para el IMPI]."
+Costo de presentación por solicitud y por clase (indica si incluye IVA y derechos del IMPI; si el despacho ofrece una plataforma de presentación en línea, menciónala como alternativa con su costo).
+"No obstante, antes de proceder, recomendamos realizar búsqueda fonética (por marca y por clase) para poder analizar la existencia de posibles obstáculos o impedimentos. El costo por realizar cada búsqueda es de [MONTO], por marca y por cada clase."
+"Es importante mencionar que, durante el trámite de registro de marca, pueden llegar a surgir costos adicionales …, tales como:" y viñetas: estudio y reporte de oficio de requisitos, anterioridad, objeción o impedimento; respuesta a oficios del IMPI (rango); contestación a una oposición presentada por un tercero; obtención y envío del título de registro y monitoreo durante la vigencia.
+"El tiempo de trámite para el registro de una marca puede ser entre 4 meses y un año, dependiendo tanto de la carga del trabajo del IMPI, como de los oficios que, en su caso, dicha autoridad pudiera emitir como resultado del estudio de registrabilidad (forma y fondo) de cada solicitud."
+**PROTECCIÓN DEL LOGO COMO DERECHOS DE AUTOR.** Protección adicional del logo como obra; vigencia de los derechos patrimoniales (vida del autor más cien años, sin refrendo); importancia del contrato de obra por encargo firmado si lo diseñó un tercero, para acreditar la titularidad y registrar la obra ante el INDAUTOR; costos de la solicitud y contrato, y del certificado.
+Para protección en el extranjero (Unión Europea, España, EE. UU., Protocolo de Madrid…): presenta los escenarios (p. ej. i) EUIPO, ii) oficina local) con sus ventajas y costos.
+Cierre: "Una vez que contemos con tus instrucciones, te compartiremos un correo con la información y documentos necesarios para proceder." / "Sin más por el momento, quedamos al pendiente en caso de cualquier duda o comentario al respecto." / "Saludos," y firma.
+
+B. FEE SCHEDULE PARA CORRESPONSAL O CLIENTE EXTRANJERO (inglés)
+"Dear [Name]," / "We hope this email finds you well."
+"Further to [colleague]'s email, please find below our fee schedule for filing a trademark application in Mexico:" (adapta la primera frase al contexto)
+"Please note that the cost for filing a trademark application is US$[ ] (per class), which includes the legal and professional fees of the application. The additional costs that may occur during the trademark prosecution (per mark, per class) are the following:"
+(i) Considering and reporting an official communication – US$[ ]
+(ii) Filing a response to an official communication – From US$[ ] to US$[ ].
+(iii) Preparing and filing an answer to an opposition filed by a third party – US$[ ]
+(iv) Obtaining the certificate of registration – US$[ ].
+"The estimated time to receive the trademark certificate is between 4 and 6 months."
+Párrafo del poder (Power of Attorney): se requiere poder del solicitante; se adjunta formato; los espacios deben indicar el acto corporativo con que se acreditan las facultades de quien firma; se requieren firma, nombre y domicilio de dos testigos.
+"We remain for your confirmation to proceed with the application(s) and/or any comments or questions." / "Best regards," y firma.
+Si se pide descuento, aplícalo a los honorarios y dilo expresamente.
+
+MONTOS: usa SOLO las tarifas del despacho que se proporcionan abajo o en las indicaciones. Si falta alguna, escribe [MONTO: confirmar]. Nunca inventes montos.`;
+
+const G_MEMOS=`GUÍA BASE · MEMOS Y NOTICIAS
+
+A. MEMO O NOTICIA PARA CLIENTES (sobre una reforma, publicación en el DOF, criterio o nueva obligación)
+>> [Fecha: "1 de abril de 2026" / "July 12, 2021"]
+# M E M O R Á N D U M   (en inglés: M E M O R A N D U M)
+Encabezado en líneas: "FROM:" / "DE:" [despacho]; "TO:" / "PARA:" Clientes y amigos (Clients and Friends); "ASUNTO:" / "SUBJECT:" [tema en una línea].
+Una línea de guiones bajos como separador.
+Cuerpo:
+- Contexto: qué se publicó, cuándo y por quién (DOF, fecha, autoridad), y desde cuándo rige.
+- Qué cambia: explicado por temas, con subtítulos en negritas o numeración romana (I. Objeto, II. Principales cambios, …); cuando ayude, una tabla "Antes | Ahora | Impacto".
+- A quién afecta y qué deben hacer: obligaciones, plazos y consecuencias de no cumplir, en viñetas.
+- Recomendaciones prácticas del despacho.
+- Cierre ofreciendo apoyo y datos de contacto.
+Tono profesional y claro para directores jurídicos y titulares; frases completas; sin exagerar.
+
+B. MEMORÁNDUM DE ESTRATEGIA PARA UN CLIENTE
+>> Ciudad de México, a [fecha].
+**[CLIENTE]**
+[Personas a quienes va dirigido, una por línea]
+PRESENTES.
+**Asunto:** [tema].
+"Estimados:"
+Párrafo de entrada ("De conformidad con nuestra última plática; les hacemos llegar la propuesta relacionada con …").
+**INTRODUCCIÓN.** y apartados con numeración romana en mayúsculas (I. …, II. …), cada uno con análisis, recomendación y, si aplica, costos [MONTO: confirmar] y plazos.
+Cierre y firma.
+
+FUENTES: la publicación o documento que se adjunta es la fuente principal; cítala con precisión (artículos, fechas, transitorios). Lo que agregues de tu conocimiento general que no esté en la fuente márcalo como [VERIFICAR]. No inventes fechas de entrada en vigor, artículos ni plazos.`;
+
+const G_REVK=`GUÍA BASE · REVISIÓN DE CONTRATOS DE TERCEROS (enfoque en propiedad intelectual)
+# REVISIÓN DE CONTRATO
+Datos: tipo de contrato, partes, fecha o versión revisada, y a qué parte representamos.
+## Resumen ejecutivo
+3 a 6 líneas con la conclusión: firmar tal cual / firmar con cambios / no firmar, y los 3 puntos más importantes.
+## Hallazgos
+Tabla: | Cláusula | Riesgo | Problema | Redacción alternativa propuesta |
+Riesgo en texto: ALTO, MEDIO o BAJO. La redacción alternativa es una cláusula lista para pegar.
+Ordena de mayor a menor riesgo.
+## Lista de verificación de PI
+Revisa y comenta en viñetas: titularidad de marcas, obras, software y desarrollos (preexistentes y nuevos); cesión vs. licencia y su alcance (territorio, plazo, exclusividad, sublicencias, medios); obra por encargo y derechos patrimoniales (LFDA); regalías, IVA y retenciones; control de calidad y uso de marca; inscripción de licencias o transmisiones ante el IMPI; confidencialidad y secretos industriales; mejoras y desarrollos derivados; garantías e indemnización por infracción de derechos de terceros; terminación y efectos sobre la PI (uso posterior, inventarios, devolución de materiales); datos personales; jurisdicción, ley aplicable y solución de controversias.
+## Cláusulas faltantes
+Lo que debería incluirse y no está, con propuesta de texto.
+## Siguientes pasos
+Viñetas breves.
+Cita siempre el número de cláusula del documento. No inventes contenido del contrato: si algo no se ve, dilo.`;
+
+const DM={
+ concesion:{t:'Reportes de concesión',p:'Sube el título de registro del IMPI y obtén el correo de concesión para el cliente o la traducción al inglés del título, en Word.',guia:G_CONCESION,img:true,
+  tipos:[['reporte','Correo de concesión al cliente'],['traduccion','Traducción al inglés del título (de cortesía)']],
+  files:'Título de registro (PDF o foto)',need:true,ph:'Opcional: nombre de la persona a quien va el correo, su referencia, nuestra referencia, quién firma, o cualquier ajuste.',
+  docs:'correos de concesión de registro a clientes y traducciones de títulos',secc:'Separa "A. CORREO DE CONCESIÓN" y "B. TRADUCCIÓN DEL TÍTULO" (omite la que no tenga ejemplos). Incluye la tabla de datos y el cálculo de fechas.',
+  lab:{reporte:'Concesion',traduccion:'Traduccion'}},
+ cartas:{t:'Cartas frecuentes',p:'Carta de entrega, consentimiento o coexistencia, debido uso de las marcas, obligaciones del titular y otras, con tu formato.',guia:G_CARTAS,
+  tipos:[['entrega','Carta de entrega de documentos'],['consentimiento','Carta consentimiento (coexistencia)'],['debido-uso','Debido uso de las marcas'],['obligaciones','Principales obligaciones del titular'],['otra','Otra carta']],
+  files:'Documentos de apoyo (opcional): oficio, lista de registros, escrituras…',ph:'Destinatario, datos de los documentos, registros y solicitudes, partes, o lo que deba decir la carta.',
+  docs:'cartas frecuentes del despacho (entrega de documentos, consentimientos, cartas informativas)',secc:'Separa una sección por cada tipo de carta de la que haya ejemplos.',lab:'Carta'},
+ cotiz:{t:'Cotizaciones',p:'Propuesta de estrategia y honorarios para un cliente, o fee schedule para un corresponsal extranjero. Usa las tarifas del Perfil del despacho.',guia:G_COTIZ,
+  tipos:[['estrategia','Propuesta de estrategia y honorarios'],['fees','Fee schedule para corresponsal (inglés)']],
+  files:'Documentos de apoyo (opcional): búsqueda, logo, correo del cliente…',ph:'Ejemplo: marca SOLARIA con diseño, clases 25 y 35, ropa y tienda en línea; incluir derechos de autor del logo; 10% de descuento.',
+  docs:'cotizaciones y propuestas de honorarios enviadas a clientes o corresponsales',secc:'Separa la propuesta a clientes directos y el fee schedule para corresponsales si hay ejemplos de ambos. Indica cómo presenta montos, alternativas y costos adicionales.',lab:'Cotizacion'},
+ memos:{t:'Memos y noticias',p:'Sube la publicación del DOF, la reforma o el documento, y obtén el memo para tus clientes o un memorándum de estrategia.',guia:G_MEMOS,
+  tipos:[['noticia','Memo o noticia para clientes'],['estrategia','Memorándum de estrategia para un cliente']],
+  files:'Publicación o documento (PDF, Word o fotos)',ph:'Tema, enfoque, a qué clientes va dirigido, extensión deseada o puntos que no deben faltar.',
+  docs:'memorándums y noticias para clientes',secc:'Separa el memo informativo para clientes y el memorándum de estrategia si hay ejemplos de ambos.',lab:'Memo'},
+ revk:{t:'Revisión de contratos',p:'Sube el contrato que te mandó la otra parte y obtén los riesgos de PI con semáforo y redacción alternativa, en Word.',guia:G_REVK,
+  tipos:[['revision','Revisión de contrato de un tercero']],
+  files:'Contrato a revisar (Word o PDF)',need:true,ph:'A quién representamos, qué le preocupa al cliente y si hay puntos que no se pueden negociar.',
+  docs:'revisiones o comentarios a contratos',secc:'Incluye cómo presenta hallazgos, riesgos y redacción alternativa.',lab:'Revision'}};
+
+/* build the module views */
+$('#dm-views').innerHTML=Object.entries(DM).map(([k,m])=>`<section id="v-${k}" hidden>
+ <div class="card">
+  <h2>${esc(m.t)}</h2>
+  <p class="sub">${esc(m.p)}</p>
+  <div class="grid">
+   <div><label for="${k}-tipo">Documento</label><select id="${k}-tipo">${m.tipos.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>
+   <div><label for="${k}-lang">Idioma</label><select id="${k}-lang"><option value="es">Español</option><option value="en">Inglés</option></select></div>
+   <div class="full"><label for="${k}-dest">Cliente o destinatario</label><input type="text" id="${k}-dest" placeholder="Nombre del cliente, empresa o corresponsal"></div>
+   <div class="full"><label for="${k}-ins">Datos e indicaciones</label><textarea id="${k}-ins" placeholder="${esc(m.ph)}"></textarea></div>
+   <div class="full"><label>${esc(m.files)}</label><div class="row" style="margin-top:0"><label class="btn" for="${k}-files" style="margin:0">Subir archivos</label><input type="file" id="${k}-files" accept=".pdf,.docx,.txt,.md,image/*" multiple hidden><span class="st" id="${k}-fst"></span></div></div>
+   ${m.img?`<div class="full" id="${k}-imgwrap"><label>Imagen del signo para el Word (opcional, si el registro tiene diseño)</label><div class="row" style="margin-top:0"><label class="btn" for="${k}-img" style="margin:0">Subir imagen</label><input type="file" id="${k}-img" accept="image/*" hidden><span class="st" id="${k}-ist">Recorta el diseño del título (captura de pantalla) y súbelo aquí.</span></div></div>`:''}
+   <div class="full"><label for="${k}-perfil">Estilo</label><div class="row" style="margin-top:0"><select id="${k}-perfil" data-mod="${k}" style="flex:1"></select><button class="btn" data-addstyle="${k}">+ Mi estilo</button></div></div>
+  </div>
+  <div class="row"><button class="btn p" id="${k}-go">Generar</button><button class="btn" id="${k}-stop" hidden>Detener</button><span class="st" id="${k}-st"></span></div>
+ </div>
+ <div class="card" id="${k}-out" hidden>
+  <h2>Documento</h2>
+  <p class="sub">Revisa todo antes de enviarlo. Lo que está entre corchetes falta o hay que verificarlo.</p>
+  <div class="paper" id="${k}-paper"></div>
+  <textarea id="${k}-editor" hidden style="min-height:50vh;font-family:ui-monospace,monospace;font-size:14px"></textarea>
+  <div class="row"><button class="btn p" id="${k}-word">Descargar Word</button><button class="btn" id="${k}-edit">Editar texto</button><button class="btn" id="${k}-copy">Copiar texto</button><button class="btn" id="${k}-new">Nuevo</button><span class="st" id="${k}-st2"></span></div>
+ </div>
+</section>`).join('');
+
+
 /* ---------- tabs ---------- */
-const views=['inicio','nuevo','busqueda','clasif','consultas','estilos','despacho','ayuda','prox'];
+const views=['inicio','nuevo','busqueda','clasif','consultas','estilos','despacho','ayuda','prox',...Object.keys(DM)];
 const PROX={
  contratos:['Contratos','Cotitularidad, cesión, licencia, distribución y más, con banco de cláusulas y datos del cliente precargados.','Fase 3'],
- concesion:['Reportes de concesión','Del título de registro al reporte para el cliente, con vigencia y fecha de la declaración de uso.','Fase 5'],
- cartas:['Cartas frecuentes','Consentimiento o coexistencia, requerimiento, poderes, instrucciones a corresponsales y entrega de títulos.','Fase 6'],
- cotiz:['Cotizaciones','Honorarios del despacho más derechos del IMPI, en Word y conectadas a los reportes.','Fase 4'],
- revk:['Revisión de contratos','Sube el contrato de un tercero: riesgos de PI con semáforo y redacción alternativa.','Fase 7'],
- memos:['Memos y noticias','De la publicación en el DOF al memo para los clientes, con sugerencia de a quién enviarlo.','Fase 8'],
  clientes:['Clientes','Directorio de clientes frecuentes cuyos datos se precargan en contratos, cartas y reportes.','Fase 2'],
  vobo:['Visto bueno','Roles del equipo, bandeja de revisión, aprobación del socio y bitácora.','Fase 2']};
 const HEADS={inicio:['Inicio','Tu portal de trabajo en propiedad intelectual.'],despacho:['Perfil del despacho','Los datos de tu despacho que se usan en los escritos.'],nuevo:['Del oficio al reporte','Toma una foto del oficio del IMPI u OMPI y obtén el reporte para tu cliente o la contestación, con tu propio estilo y listo en Word.'],busqueda:['Búsqueda de viabilidad','Describe el signo, sube los resultados de Marcanet por clase y obtén el informe de riesgos y estrategia, listo en Word.'],clasif:['Clasificación de productos y servicios','Clases de Niza y redacción aceptable para el IMPI, con la lista complementaria y los criterios que tú cargues.'],consultas:['Consultas','Pregunta sobre propiedad intelectual o derecho en general; adjunta documentos si hace falta.'],estilos:['Tu estilo de redacción','Sube tus reportes y escritos para que cada documento salga con tu estructura, tus fórmulas y tu tono.'],ayuda:['Cómo funciona','Los pasos del asistente, qué se guarda y qué debes verificar siempre.']};
+for(const[k,m]of Object.entries(DM))HEADS[k]=[m.t,m.p];
 function show(v){
   const px=v.startsWith('p-')?PROX[v.slice(2)]:null;
   if(!px&&(!views.includes(v)||v==='prox'))v='inicio';
@@ -526,7 +765,7 @@ function capWarn(t){const w=$('#capwarn');w.textContent=t;w.hidden=!t}
 })();
 
 /* ---------- perfil del despacho (shared in this copy; editors and owner write) ---------- */
-const DF=['nombre','apoderado','domicilio','correo','ref','autorizados'];
+const DF=['nombre','apoderado','domicilio','correo','ref','autorizados','tarifas'];
 let DESP=ls.get('despacho',{});
 function renderDespacho(){
   DF.forEach(k=>{const el=$('#d-'+k);if(el&&document.activeElement!==el)el.value=DESP[k]||''});
@@ -559,7 +798,7 @@ renderDespacho();
 
 /* ---------- monthly work counter (this browser) ---------- */
 const wKey=()=>{const d=new Date();return'work-'+d.getFullYear()+'-'+(d.getMonth()+1)};
-const WL={Reporte:'Reportes',Contestación:'Contestaciones',Busqueda:'Búsquedas',Clasificacion:'Clasificaciones',Consulta:'Consultas'};
+const WL={Reporte:'Reportes',Contestación:'Contestaciones',Busqueda:'Búsquedas',Clasificacion:'Clasificaciones',Consulta:'Consultas',Concesion:'Concesiones',Traduccion:'Traducciones',Carta:'Cartas',Cotizacion:'Cotizaciones',Memo:'Memos',Revision:'Revisiones'};
 function bumpWork(base){const k=String(base).split(' ')[0],w=ls.get(wKey(),{});w[k]=(w[k]||0)+1;ls.set(wKey(),w);renderWork()}
 function renderWork(){
   const w=ls.get(wKey(),{}),n=Object.values(w).reduce((a,b)=>a+b,0);
@@ -758,10 +997,11 @@ async function loadProfiles(){
 const MODS={
  oficios:{n:'Oficios (reportes y contestaciones)',sel:'#perfil',docs:'reportes de oficio (correos a clientes) y/o contestaciones de oficio al IMPI',secc:'Separa "A. REPORTE DE OFICIO" y "B. CONTESTACIÓN AL IMPI" (omite la sección de la que no haya ejemplos). Incluye también cómo cita el oficio, proemio, petitorios y firma.'},
  busqueda:{n:'Búsquedas (informes de viabilidad)',sel:'#b-perfil',docs:'informes de búsqueda de viabilidad de marcas enviados a clientes',secc:'Incluye cómo presenta la conclusión de viabilidad, las tablas de antecedentes, el análisis de riesgo, la estrategia y el aviso final.'}};
-const MODS_PRONTO=['Contratos','Cartas frecuentes','Reportes de concesión','Memos y noticias','Cotizaciones'];
+for(const[k,m]of Object.entries(DM))MODS[k]={n:m.t,sel:'#'+k+'-perfil',docs:m.docs,secc:m.secc};
+const MODS_PRONTO=['Contratos'];
 const BASE={id:'ejemplo',nombre:'Guía AVA (precargada)',guia:EJEMPLO,fijo:true};
 const modOf=p=>p.doc||'oficios';
-function allProfiles(mod){return[BASE,...[...S.profiles].reverse().filter(p=>!mod||modOf(p)===mod||(!p.doc&&mod==='busqueda'))]}
+function allProfiles(mod){return[DM[mod]?{...BASE,nombre:'Guía base (precargada)',guia:DM[mod].guia}:BASE,...[...S.profiles].reverse().filter(p=>!mod||modOf(p)===mod||(!p.doc&&mod==='busqueda'))]}
 function selPref(mod){return mod==='oficios'?ls.get('prefs',{}).perfil:ls.get('psel-'+mod,null)}
 function renderProfiles(){
   for(const[mod,m]of Object.entries(MODS)){
@@ -1004,7 +1244,9 @@ function wRuns(s,forceB,font){
   return runs(s).map(r=>`<w:r><w:rPr><w:rFonts w:ascii="${xe(font)}" w:hAnsi="${xe(font)}" w:cs="${xe(font)}"/>${r.b||forceB?'<w:b/>':''}${r.i?'<w:i/>':''}${r.hl?'<w:highlight w:val="yellow"/>':''}<w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`).join('');
 }
 const SP='<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>';
-function wP(x,{jc='both',ind='',b=false,font}){return`<w:p><w:pPr>${SP}${ind}<w:jc w:val="${jc}"/></w:pPr>${wRuns(x,b,font)}</w:p>`}
+let DIMG=null,DN=0;
+function wImg(){const cx=Math.round(Math.min(1828800,1828800*DIMG.w/DIMG.h)),cy=Math.round(cx*DIMG.h/DIMG.w);return`<w:p><w:pPr>${SP}<w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${++DN}" name="Signo ${DN}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="signo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
+function wP(x,{jc='both',ind='',b=false,font}){if(String(x).trim()==='[[SIGNO]]')return DIMG?wImg():wP('[Diseño del signo: ver título original]',{jc:'center',font});return`<w:p><w:pPr>${SP}${ind}<w:jc w:val="${jc}"/></w:pPr>${wRuns(x,b,font)}</w:p>`}
 function docXml(txt,font){
   const body=blocks(txt).map(bk=>{
     switch(bk.t){
@@ -1022,15 +1264,16 @@ function docXml(txt,font){
       default:return wP(bk.x,{font});
     }
   }).join('');
-  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
-async function buildDocx(txt,font){
-  const z=new JSZip();
-  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+async function buildDocx(txt,font,img){
+  const z=new JSZip();DIMG=img||null;
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+(DIMG?'<Relationship Id="rIdImg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/signo.png"/>':'')+'</Relationships>');
   z.file('word/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${xe(font)}" w:hAnsi="${xe(font)}" w:cs="${xe(font)}" w:eastAsia="${xe(font)}"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="es-MX"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${SP}<w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr>${SP}<w:jc w:val="both"/></w:pPr></w:style></w:styles>`);
-  z.file('word/document.xml',docXml(txt,font));
+  if(DIMG)z.file('word/media/signo.png',DIMG.blob);
+  z.file('word/document.xml',docXml(txt,font));DIMG=null;
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 window.__buildDocx=buildDocx;
@@ -1050,11 +1293,11 @@ $('#word').onclick=async()=>{
   const d=datos();
   await saveWord(t,`${LABEL[S.cur]} oficio ${(d.folio||d.expediente||'').replace(/[^\w.-]+/g,' ').trim()} ${d.signo||''}`,$('#st3'));
 };
-async function saveWord(t,base,st){
+async function saveWord(t,base,st,img){
   if(!window.JSZip){st.textContent='No cargó el generador de Word. Recarga la página.';return}
   if(!downloads){st.textContent='Esta vista no permite descargas; abre la página en claude.ai desde el navegador.';return}
   const name=base.replace(/[^\p{L}\p{N} .-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,120)+'.docx';
-  try{const blob=await buildDocx(t,$('#font').value);await downloads.save({filename:name,data:blob});st.textContent='Word descargado.';bumpWork(base)}
+  try{const blob=await buildDocx(t,$('#font').value,img);await downloads.save({filename:name,data:blob});st.textContent='Word descargado.';bumpWork(base)}
   catch(e){st.textContent=e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||'error')+').'}
 }
 /* ---------- search module (búsqueda de viabilidad) ---------- */
@@ -1366,6 +1609,92 @@ $('#q-send').onclick=async()=>{
   ls.set('chat',Q.slice(-40));renderLog();b.disabled=false;$('#q-stop').hidden=true;
 };
 renderLog();
+
+const DS={};
+for(const[k,m]of Object.entries(DM)){
+  const st=ls.get('dm-'+k,{});DS[k]={files:[],img:null,txt:st.txt||''};
+  ['tipo','lang','dest','ins'].forEach(f=>{if(st[f]!=null)$(`#${k}-${f}`).value=st[f]});
+  const save=()=>ls.set('dm-'+k,{tipo:$(`#${k}-tipo`).value,lang:$(`#${k}-lang`).value,dest:$(`#${k}-dest`).value,ins:$(`#${k}-ins`).value,txt:DS[k].txt});
+  ['tipo','lang','dest','ins'].forEach(f=>$(`#${k}-${f}`).addEventListener('change',save));
+  if(k==='concesion'){const tl=()=>{if($('#concesion-tipo').value==='traduccion')$('#concesion-lang').value='en'};$('#concesion-tipo').addEventListener('change',tl)}
+  if(k==='cotiz'){$('#cotiz-tipo').addEventListener('change',()=>{if($('#cotiz-tipo').value==='fees')$('#cotiz-lang').value='en'})}
+  if(DS[k].txt){$(`#${k}-out`).hidden=false;setPaper(DS[k].txt,false,$(`#${k}-paper`))}
+  $(`#${k}-files`).onchange=async e=>{
+    const fs=[...e.target.files];e.target.value='';$(`#${k}-fst`).textContent='Preparando…';
+    for(const f of fs){
+      try{
+        if(/\.(docx|txt|md)$/i.test(f.name)){const t=(await fileText(f)).trim();if(t)DS[k].files.push({n:f.name,t:t.slice(0,60000)})}
+        else{const left=maxImgs-DS[k].files.filter(x=>x.b).length;const bl=await anyBlobs([f],left);bl.forEach((b,i)=>DS[k].files.push({n:f.name+(bl.length>1?' p.'+(i+1):''),b}));
+          if(/\.pdf$/i.test(f.name)){try{const t=(await fileText(f)).trim();if(t.length>200)DS[k].files.push({n:f.name+' (texto)',t:t.slice(0,60000)})}catch{}}}
+      }catch{}
+    }
+    dmFiles(k);
+  };
+  $(`#${k}-fst`).onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;DS[k].files=DS[k].files.filter(x=>x.n.split(' ')[0]!==b.dataset.rm);dmFiles(k)};
+  if(m.img)$(`#${k}-img`).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{DS[k].img=await toPng(f);$(`#${k}-ist`).innerHTML=`<img alt="Signo" src="${DS[k].img.url}" style="max-height:60px;vertical-align:middle"> Se insertará en el Word. <button class="btn" id="${k}-imgx" style="min-height:32px;padding:2px 10px">Quitar</button>`;$(`#${k}-imgx`).onclick=()=>{DS[k].img=null;$(`#${k}-ist`).textContent='Sin imagen.'}}catch{$(`#${k}-ist`).textContent='No se pudo leer la imagen.'}};
+  let dctl=null;
+  $(`#${k}-stop`).onclick=()=>dctl?.abort();
+  $(`#${k}-go`).onclick=async()=>{
+    if(!sample){$(`#${k}-st`).textContent='Abre el portal en claude.ai para generar documentos.';return}
+    if(m.need&&!DS[k].files.length){$(`#${k}-st`).textContent='Sube primero el documento.';return}
+    if(!DS[k].files.length&&!$(`#${k}-ins`).value.trim()){$(`#${k}-st`).textContent='Escribe los datos o sube documentos de apoyo.';return}
+    save();const b=$(`#${k}-go`);b.disabled=true;$(`#${k}-stop`).hidden=false;dctl=new AbortController();
+    $(`#${k}-out`).hidden=false;setPaper('Pensando…',true,$(`#${k}-paper`));$(`#${k}-st`).textContent='Redactando… el primer texto puede tardar un minuto.';
+    const imgs=DS[k].files.filter(x=>x.b).map(x=>x.b);
+    try{
+      const r=await sample(dmPrompt(k),{images:imgs.length?imgs:undefined,modelTier:'complex',cache:false,signal:dctl.signal,onText:({text})=>setPaper(text,false,$(`#${k}-paper`))});
+      DS[k].txt=r.text;save();setPaper(r.text,false,$(`#${k}-paper`));
+      $(`#${k}-st`).textContent=r.truncated?'El documento se cortó; pide algo más breve o sube menos páginas.':'Listo. Revísalo abajo.';
+      $(`#${k}-out`).scrollIntoView({behavior:'smooth'});
+    }catch(e){$(`#${k}-st`).textContent=errMsg(e);if(e?.text){DS[k].txt=e.text;setPaper(e.text,false,$(`#${k}-paper`))}}
+    b.disabled=false;$(`#${k}-stop`).hidden=true;
+  };
+  const cur=()=>{const ed=$(`#${k}-editor`);if(!ed.hidden){DS[k].txt=ed.value;save()}return DS[k].txt};
+  $(`#${k}-edit`).onclick=()=>{const ed=$(`#${k}-editor`),pa=$(`#${k}-paper`);
+    if(ed.hidden){ed.value=DS[k].txt;ed.hidden=false;pa.hidden=true;$(`#${k}-edit`).textContent='Ver documento'}
+    else{DS[k].txt=ed.value;save();ed.hidden=true;pa.hidden=false;setPaper(ed.value,false,pa);$(`#${k}-edit`).textContent='Editar texto'}};
+  $(`#${k}-copy`).onclick=async()=>{try{await navigator.clipboard.writeText(cur().replace(/\*\*\*|\*\*/g,'').replace(/\[\[SIGNO\]\]/g,'[Diseño]'));$(`#${k}-st2`).textContent='Copiado.'}catch{$(`#${k}-st2`).textContent='No se pudo copiar.'}};
+  $(`#${k}-word`).onclick=()=>{const t=cur();if(!t.trim())return;const tp=$(`#${k}-tipo`).value,lab=typeof m.lab==='string'?m.lab:m.lab[tp];
+    saveWord(t,`${lab} ${$(`#${k}-tipo`).selectedOptions[0].text.split(' (')[0]} ${$(`#${k}-dest`).value}`,$(`#${k}-st2`),DS[k].img)};
+  $(`#${k}-new`).onclick=e=>{const bt=e.target;if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='¿Empezar de nuevo?';return}
+    bt.dataset.sure='';bt.textContent='Nuevo';DS[k]={files:[],img:null,txt:''};$(`#${k}-dest`).value='';$(`#${k}-ins`).value='';save();dmFiles(k);$(`#${k}-out`).hidden=true;
+    if(m.img)$(`#${k}-ist`).textContent='Recorta el diseño del título (captura de pantalla) y súbelo aquí.';window.scrollTo(0,0)};
+}
+function dmFiles(k){
+  const names=[...new Set(DS[k].files.map(x=>x.n.replace(/ (p\.\d+|\(texto\))$/,'')))];
+  $(`#${k}-fst`).innerHTML=names.length?names.map(n=>`${esc(n)} <button class="btn" data-rm="${esc(n.split(' ')[0])}" style="min-height:30px;padding:2px 10px">Quitar</button>`).join(' · '):'';
+}
+async function toPng(f){
+  const bm=await createImageBitmap(f);const k=Math.min(1,1200/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bm,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));return{blob,w:cv.width,h:cv.height,url:URL.createObjectURL(blob)};
+}
+function dmPrompt(k){
+  const m=DM[k],tp=$(`#${k}-tipo`),lang=$(`#${k}-lang`).value,hoy=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+  const textos=DS[k].files.filter(x=>x.t).map(x=>`=== ${x.n} ===\n${x.t}`).join('\n\n');
+  const nimg=DS[k].files.filter(x=>x.b).length;
+  const tarifas=k==='cotiz'?(DESP.tarifas?`\n\nTARIFAS DEL DESPACHO (úsalas tal cual; lo que no esté aquí va como [MONTO: confirmar]):\n${DESP.tarifas}`:'\n\nTARIFAS DEL DESPACHO: no se han capturado en el Perfil del despacho. Usa [MONTO: confirmar] en todos los montos que no vengan en las indicaciones.'):'';
+  const extra=k==='concesion'?(tp.value==='traduccion'?`\nSi el registro tiene diseño, pon una línea que diga exactamente [[SIGNO]] donde va el diseño${DS[k].img?' (el usuario subió la imagen; se insertará ahí)':' (el usuario no subió imagen; se mostrará un marcador)'}.`:`\nEn la fila Logo pon [[SIGNO]] solo si el registro tiene diseño${DS[k].img?' (el usuario subió la imagen)':''}; si es nominativa, n/a.`):'';
+  return`Eres un abogado senior de propiedad intelectual en México que redacta para el despacho. Fecha de hoy: ${hoy}.
+TAREA: redacta "${tp.selectedOptions[0].text}" en ${lang==='en'?'INGLÉS':'ESPAÑOL'}.${extra}
+Cliente o destinatario: ${$(`#${k}-dest`).value.trim()||'(no indicado: usa marcador)'}.
+Indicaciones del usuario: ${$(`#${k}-ins`).value.trim()||'(ninguna)'}
+
+GUÍA DE ESTILO Y ESTRUCTURA (síguela):
+${guiaDM(k)}${tarifas}
+
+${FORMATO}
+REGLAS ESTRICTAS:
+- Usa exactamente los datos de los documentos adjuntos (números, fechas, nombres, productos); no mezcles datos de otros casos ni de los ejemplos de la guía.
+- No inventes artículos, tesis, montos ni fechas. Lo que falte o haya que confirmar va entre corchetes.
+- No uses sellos, logotipos ni elementos gráficos oficiales; solo texto.
+${nimg?`\nSe adjuntan ${nimg} imagen(es) de los documentos.`:''}${textos?`\n\nTEXTO DE LOS DOCUMENTOS ADJUNTOS:\n${textos}`:''}`;
+}
+function guiaDM(mod){
+  const sel=$((MODS[mod]||MODS.oficios).sel),base=DM[mod].guia,p=allProfiles(mod).find(x=>x.id===sel?.value);
+  if(!p||p.fijo)return base+'\n\n'+despachoTxt();
+  return despachoTxt()+`\n\nGUÍA PRINCIPAL DEL USUARIO ("${p.nombre}"): manda en estructura, fórmulas, tono, trato y formato.\n${p.guia}\n\nGUÍA DE RESPALDO: úsala SOLO para lo que la guía principal no cubra.\n${base}`;
+}
 
 }
 </script>
