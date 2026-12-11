@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal AVA IA</title>
+<meta name="claude:search" content="Portal AVA IA: portal de trabajo para despachos de propiedad intelectual en México. Desde un menú lateral se genera el reporte o la contestación de un oficio del IMPI u OMPI, búsquedas de viabilidad para Marcanet, clasificación Niza y consultas jurídicas tipo chat, todo en Word. Cada despacho captura su perfil (apoderado, domicilio, correo) y sus propios estilos. Diseño sobrio en verde y blanco con acento dorado, como un expediente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, sobrio, de despacho; herramienta de trabajo diario, sin adornos.
+   IDEA: un portal de despacho: menú lateral verde, hojas blancas numeradas por paso.
+   COLOUR and TYPE: verde AVA #1f5c3f dominante, blanco, oro #b8925a como acento; Public Sans.
+   LAYOUT: menú lateral (arriba y horizontal en teléfono), contenido de hasta 1000px. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#121513);--card:light-dark(#fff,#1a1f1c);--ink:light-dark(#18201b,#eaf0ec);--mute:light-dark(#5d6a62,#a9b8ae);--line:light-dark(#dbe3de,#2f3632);--g:#1f5c3f;--g2:light-dark(#1f5c3f,#7cc59c);--gold:#b8925a;--hl:light-dark(#fff1a8,#5a4a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.shell{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 230px;max-width:100%;background:var(--g);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:12px}
+.logo{font-size:28px;font-weight:700;line-height:1.2;padding:0 12px 2px;border:2px solid var(--gold);border-radius:10px;width:max-content;margin:0 4px}
+.firm{font-size:14px;color:#dcefe4;margin:0 6px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.navh{font-size:13px;color:#b9d6c6;margin:12px 12px 2px}
+.nv{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:9px 12px;border:0;border-radius:10px;background:none;color:#e6f2eb;font:600 15px "Public Sans",sans-serif;text-align:left;cursor:pointer}
+.nv:hover{background:#2a6b4c}.nv[aria-current=page]{background:var(--bg);color:var(--g2)}
+.nv small{font-size:12px;color:#e3c48f}
+.work{margin-top:auto;background:#16452f;border-radius:12px;padding:14px;font-size:13px;color:#dcefe4}.work b{display:block;font-size:24px;color:#fff;line-height:1.3}
+.content{flex:999 1 560px;min-width:0}
+.top{max-width:1000px;margin:auto;padding:26px max(3vw,16px) 0}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.top p{margin:0;color:var(--mute);max-width:70ch}
+main{max-width:1000px;margin:auto;padding:18px max(3vw,16px) 60px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.tile{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);font:15px "Public Sans",sans-serif;min-height:44px}
+.tile:hover{border-color:var(--g2)}.tile b{font-size:17px}.tile span{color:var(--mute);font-size:14px}
+.prox{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.prox li{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.prox small{display:block;color:var(--mute)}
+@media(max-width:820px){.side{padding:14px 12px}.side nav{flex-direction:row;overflow-x:auto}.nv{flex:none;width:auto}.navh,.work{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
+.card h2{font-size:20px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;font-size:14px;flex:none}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center}
+.drop.over{border-color:var(--g2);background:light-dark(#eef7f1,#16261d)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Public Sans",sans-serif;cursor:pointer}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.nv:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin-top:12px}
+.thumbs figure{margin:0;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:#fff}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=date],select,textarea{width:100%;font:16px "Public Sans",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.chips input{accent-color:var(--g)}
+.chips label:has(input:checked){border-color:var(--g2);background:light-dark(#eef7f1,#16261d);color:var(--g2)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.st{font-size:14px;color:var(--mute)}
+.warn{background:light-dark(#fff6e5,#3a2c10);border:1px solid light-dark(#f0d49a,#6b5420);border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0}
+.err{background:light-dark(#fdecec,#3a1616);border-color:light-dark(#f1b5b5,#6b2a2a)}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.dl div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dl b{display:block;font-size:19px;white-space:nowrap}
+.dl span{font-size:13px;color:var(--mute)}
+.obj{border-left:3px solid var(--gold);padding:4px 0 4px 12px;margin:10px 0;font-size:15px}
+.obj q{display:block;color:var(--mute);font-style:italic;margin-top:4px}
+.doctabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.paper{background:#fff;color:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:clamp(18px,5vw,56px);font:15px/1.15 "Trebuchet MS",Arial,sans-serif;max-height:70vh;overflow:auto;text-align:justify}
+.paper p{margin:0;min-height:1.15em}.paper .r{text-align:right}.paper .c{text-align:center}.paper .q{margin:0 8%}.paper .li{padding-left:1.4em;text-indent:-1em}
+.paper mark{background:#fff1a8}
+.paper table{border-collapse:collapse;width:100%;margin:2px 0;font-size:13px}.paper td{border:1px solid #999;padding:3px 5px;vertical-align:top}
+.paper.think{color:#777;font-style:italic}
+.obs{margin:12px 0 0;padding-left:20px;font-size:15px}.obs li{margin:4px 0}
+.tag{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;background:light-dark(#e9f4ec,#173322);color:light-dark(#1f6b3a,#8fd6a6)}
+.tag.v{background:light-dark(#fff1d6,#3a2c10);color:light-dark(#8a5a00,#f0c766)}
+.prof{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;flex-wrap:wrap}
+.prof small{color:var(--mute);display:block}
+[hidden]{display:none!important}
+.qu{background:light-dark(#e7f1eb,#1c2a22);border-radius:12px 12px 2px 12px;padding:10px 14px;margin:14px 0 8px auto;max-width:85%;width:fit-content;white-space:pre-wrap}
+.paper.qa{max-height:none}
+.imp{margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:14px;background:light-dark(#f7faf8,#161a18)}
+.imp a.btn{text-decoration:none}
+.sug{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.sug th,.sug td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.sug tr.diff td:nth-child(3){background:var(--hl)}.sug input{width:22px;height:22px;accent-color:var(--g)}
+.help ol{padding-left:20px}.help li{margin:6px 0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+ <div class="logo">AVA IA</div>
+ <p class="firm" id="firmname">Tu asistente de propiedad intelectual</p>
+ <nav aria-label="Módulos">
+  <button class="nv" data-v="inicio">Inicio</button>
+  <p class="navh">Trabajo diario</p>
+  <button class="nv" data-v="nuevo">Oficios</button>
+  <button class="nv" data-v="busqueda">Búsqueda</button>
+  <button class="nv" data-v="clasif">Clasificación</button>
+  <button class="nv" data-v="consultas">Consultas</button>
+  <p class="navh">Próximamente</p>
+  <button class="nv" data-v="p-contratos">Contratos <small>Pronto</small></button>
+  <button class="nv" data-v="p-concesion">Reportes de concesión <small>Pronto</small></button>
+  <button class="nv" data-v="p-cartas">Cartas frecuentes <small>Pronto</small></button>
+  <button class="nv" data-v="p-cotiz">Cotizaciones <small>Pronto</small></button>
+  <button class="nv" data-v="p-revk">Revisión de contratos <small>Pronto</small></button>
+  <button class="nv" data-v="p-memos">Memos y noticias <small>Pronto</small></button>
+  <button class="nv" data-v="p-clientes">Clientes <small>Pronto</small></button>
+  <button class="nv" data-v="p-vobo">Visto bueno <small>Pronto</small></button>
+  <p class="navh">Configuración</p>
+  <button class="nv" data-v="despacho">Perfil del despacho</button>
+  <button class="nv" data-v="estilos">Mis estilos</button>
+  <button class="nv" data-v="ayuda">Cómo funciona</button>
+ </nav>
+ <div class="work"><span>Tu trabajo este mes</span><b id="w-n">0</b><span>documentos descargados en Word</span></div>
+</aside>
+<div class="content">
+<header class="top">
+ <h1 id="hd-t">Inicio</h1>
+ <p id="hd-p">Tu portal de trabajo en propiedad intelectual.</p>
+</header>
+<main>
+<div id="capwarn" class="warn" hidden></div>
+
+<section id="v-inicio">
+ <div class="card" id="i-setup" hidden>
+  <h2>Primero, el perfil del despacho</h2>
+  <p class="sub">Captura el nombre del despacho, el apoderado, el domicilio y el correo de notificaciones. Se usan en las contestaciones y demás escritos.</p>
+  <button class="btn p" data-v="despacho">Completar perfil</button>
+ </div>
+ <div class="tiles">
+  <button class="tile" data-v="nuevo"><b>Reporte o contestación</b><span>Foto o PDF del oficio del IMPI u OMPI → Word</span></button>
+  <button class="tile" data-v="busqueda"><b>Búsqueda de viabilidad</b><span>Clases, criterios para Marcanet e informe de riesgos</span></button>
+  <button class="tile" data-v="clasif"><b>Clasificación Niza</b><span>Clases y redacción aceptable para el IMPI</span></button>
+  <button class="tile" data-v="consultas"><b>Consulta jurídica</b><span>Pregunta sobre PI o derecho, con adjuntos</span></button>
+ </div>
+ <div class="card">
+  <h2>Tu trabajo este mes</h2>
+  <div class="dl" id="i-work"></div>
+  <p class="st" style="margin:0">Cuenta los documentos que descargas en Word desde este navegador.</p>
+ </div>
+ <div class="card">
+  <h2>Lo que viene al portal</h2>
+  <p class="sub">Módulos en construcción, en el orden previsto.</p>
+  <ul class="prox" id="i-prox"></ul>
+ </div>
+</section>
+
+<section id="v-despacho" hidden>
+ <div class="card">
+  <h2>Perfil del despacho</h2>
+  <p class="sub">Estos datos se usan en proemios, firmas y domicilios de los escritos. Cada despacho que use su propia copia del portal captura los suyos; no vienen escritos en el portal.</p>
+  <div class="grid">
+   <div class="full"><label for="d-nombre">Nombre del despacho</label><input type="text" id="d-nombre"></div>
+   <div class="full"><label for="d-apoderado">Apoderado(s) que firman</label><input type="text" id="d-apoderado" placeholder="Nombre completo; si son varios, sepáralos con punto y coma"></div>
+   <div class="full"><label for="d-domicilio">Domicilio para oír y recibir notificaciones</label><input type="text" id="d-domicilio"></div>
+   <div><label for="d-correo">Correo para notificaciones del IMPI</label><input type="text" id="d-correo" inputmode="email"></div>
+   <div><label for="d-ref">Prefijo de referencias internas (opcional)</label><input type="text" id="d-ref" placeholder="Ejemplo: TM"></div>
+   <div class="full"><label for="d-autorizados">Personas autorizadas (art. 19 LFPA)</label><textarea id="d-autorizados" style="min-height:70px"></textarea></div>
+  </div>
+  <div class="row"><button class="btn p" id="d-save">Guardar perfil</button><span class="st" id="d-st"></span></div>
+ </div>
+</section>
+
+<section id="v-prox" hidden>
+ <div class="card">
+  <h2 id="px-t"></h2>
+  <p id="px-d"></p>
+  <p class="st" id="px-f" style="margin:0"></p>
+ </div>
+</section>
+
+<section id="v-nuevo">
+ <div class="card">
+  <h2><span class="n">1</span>El oficio</h2>
+  <p class="sub">Toma una foto de cada hoja o sube el PDF. Mientras más nítida y derecha la foto, mejor.</p>
+  <div class="drop" id="drop">
+   <label class="btn p" for="cam" style="margin:0">Tomar foto</label>
+   <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+   <label class="btn" for="files" style="margin:0">Subir PDF o imágenes</label>
+   <input id="files" type="file" accept="application/pdf,image/*" multiple hidden>
+   <span class="st">o arrástralos aquí</span>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+  <p class="st" id="imgst"></p>
+
+  <div class="grid" style="margin-top:16px">
+   <div class="full"><label>¿Qué necesitas?</label>
+    <div class="chips" id="kind">
+     <label><input type="radio" name="kind" value="reporte" checked> Reporte de oficio</label>
+     <label><input type="radio" name="kind" value="contestacion"> Contestación</label>
+     <label><input type="radio" name="kind" value="ambos"> Ambos</label>
+    </div></div>
+   <div class="full"><label>Idioma del reporte</label>
+    <div class="chips" id="lang">
+     <label><input type="radio" name="lang" value="es"> Español</label>
+     <label><input type="radio" name="lang" value="en"> Inglés</label>
+    </div>
+    <p class="st" style="margin:4px 0 0">La contestación al IMPI siempre va en español.</p></div>
+   <div><label for="perfil">Estilo</label><select id="perfil" data-mod="oficios"></select><button class="btn" data-addstyle="oficios" style="margin-top:6px;min-height:36px;padding:4px 12px">+ Agregar mi estilo</button></div>
+   <div><label for="font">Fuente del Word</label>
+    <select id="font"><option>Trebuchet MS</option><option>Arial</option><option>Calibri</option><option>Times New Roman</option></select></div>
+   <div class="full"><div class="chips"><label><input type="checkbox" id="rev" checked> Revisión independiente antes de entregar</label></div></div>
+  </div>
+  <div class="row"><button class="btn p" id="leer" disabled>Leer oficio</button><span class="st" id="st1"></span></div>
+ </div>
+
+ <div class="card" id="c2" hidden>
+  <h2><span class="n">2</span>Datos del oficio</h2>
+  <p class="sub">Revisa y corrige lo que haga falta. Esto es lo que se usará para redactar.</p>
+  <div id="advert"></div>
+  <div class="grid">
+   <div><label for="f-origen">Origen</label><select id="f-origen"><option value="IMPI">IMPI · solicitud nacional</option><option value="OMPI">OMPI · designación de México (Protocolo de Madrid)</option></select></div>
+   <div><label for="f-tipo_oficio">Tipo de oficio</label><input type="text" id="f-tipo_oficio"></div>
+   <div><label for="f-expediente">Expediente / solicitud</label><input type="text" id="f-expediente"></div>
+   <div><label for="f-folio">Folio del oficio</label><input type="text" id="f-folio"></div>
+   <div><label for="f-signo">Signo</label><input type="text" id="f-signo"></div>
+   <div><label for="f-clases">Clase(s)</label><input type="text" id="f-clases"></div>
+   <div class="full"><label for="f-titular">Titular / solicitante</label><input type="text" id="f-titular"></div>
+   <div><label for="f-fecha_oficio">Fecha del oficio</label><input type="date" id="f-fecha_oficio"></div>
+   <div><label for="f-fecha_notificacion">Fecha de notificación</label><input type="date" id="f-fecha_notificacion"></div>
+   <div class="full"><label for="f-fundamento">Fundamento citado</label><input type="text" id="f-fundamento"></div>
+  </div>
+  <div class="dl" id="plazos"></div>
+  <p class="st" id="plazonota"></p>
+  <div id="objs"></div>
+  <div class="imp">
+   <h3 style="font-size:16px;margin:0 0 4px">Completar con la base del IMPI</h3>
+   <p class="st" style="margin:0 0 10px">Busca el expediente (y las anterioridades) en la consulta pública y sube una captura o PDF de la ficha, o pega su texto. La app propone los datos que faltan o no coinciden y tú decides cuáles usar.</p>
+   <div class="chips" id="implinks"></div>
+   <div class="row" style="margin-top:10px">
+    <label class="btn" for="impfiles" style="margin:0">Subir captura o PDF de la ficha</label>
+    <input id="impfiles" type="file" accept="application/pdf,image/*" multiple hidden>
+    <span class="st" id="impst"></span>
+   </div>
+   <textarea id="imptext" placeholder="O pega aquí el texto de la ficha del IMPI…" style="min-height:70px;margin-top:10px"></textarea>
+   <div class="row"><button class="btn" id="impgo">Leer ficha del IMPI</button><span class="st" id="impst2"></span></div>
+   <div id="impsug"></div>
+  </div>
+  <label for="indic" style="margin-top:14px">Indicaciones para el documento (opcional)</label>
+  <textarea id="indic" placeholder="Ejemplo: nombre del contacto, estrategia preferida, honorarios a cotizar, si ya hay carta de consentimiento, referencia del cliente…"></textarea>
+  <div class="row"><button class="btn p" id="redactar">Redactar</button><button class="btn" id="stop" hidden>Detener</button><span class="st" id="st2"></span></div>
+ </div>
+
+ <div class="card" id="c3" hidden>
+  <h2><span class="n">3</span>Documento</h2>
+  <p class="sub" id="sub3">Borrador generado. Revísalo antes de enviarlo: los puntos resaltados en amarillo requieren tu verificación.</p>
+  <div class="doctabs" id="doctabs"></div>
+  <div class="paper" id="paper"></div>
+  <textarea id="editor" hidden style="min-height:50vh;font-family:ui-monospace,monospace;font-size:14px"></textarea>
+  <div class="row">
+   <button class="btn p" id="word">Descargar Word</button>
+   <button class="btn" id="copy">Copiar texto</button>
+   <button class="btn" id="edit">Editar texto</button>
+   <span class="st" id="st3"></span>
+  </div>
+  <div id="obsbox" hidden><h3 style="margin:18px 0 0;font-size:17px">Observaciones del revisor</h3><ul class="obs" id="obs"></ul></div>
+ </div>
+</section>
+
+<section id="v-busqueda" hidden>
+ <div class="card">
+  <h2><span class="n">1</span>El signo</h2>
+  <p class="sub">Dime qué se quiere registrar. Te propongo clases y criterios para buscar en Marcanet.</p>
+  <div class="grid">
+   <div><label for="b-signo">Denominación</label><input type="text" id="b-signo" placeholder="Ejemplo: SOLARIA"></div>
+   <div><label for="b-tipo">Tipo de signo</label><select id="b-tipo"><option value="nominativa">Nominativa</option><option value="mixta">Mixta (palabras y diseño)</option><option value="innominada">Innominada (solo diseño)</option><option value="tridimensional">Tridimensional</option></select></div>
+   <div class="full" id="b-logowrap" hidden><label class="btn" for="b-logo" style="width:max-content">Subir imagen del diseño</label><input type="file" id="b-logo" accept="image/*" hidden><div class="thumbs" id="b-logothumb"></div></div>
+   <div class="full"><label for="b-prod">Productos o servicios que se quieren proteger</label><textarea id="b-prod" placeholder="Describe con tus palabras qué vende o qué servicio da el cliente, y en qué mercado."></textarea></div>
+   <div><label for="b-cliente">Cliente / solicitante (opcional)</label><input type="text" id="b-cliente"></div>
+   <div><label>Idioma del informe</label><div class="chips" id="b-lang"><label><input type="radio" name="blang" value="es"> Español</label><label><input type="radio" name="blang" value="en"> Inglés</label></div></div>
+   <div><label for="b-perfil">Estilo del informe</label><select id="b-perfil" data-mod="busqueda"></select><button class="btn" data-addstyle="busqueda" style="margin-top:6px;min-height:36px;padding:4px 12px">+ Agregar mi estilo</button></div>
+  </div>
+  <div class="row"><button class="btn p" id="b-go1">Proponer clases y criterios</button><span class="st" id="b-st1"></span></div>
+  <div id="b-c1" hidden>
+   <div class="grid" style="margin-top:14px">
+    <div class="full"><label for="b-clases">Clases de Niza propuestas (edítalas)</label><textarea id="b-clases" style="min-height:80px"></textarea></div>
+    <div class="full"><label for="b-crit">Criterios de búsqueda para Marcanet (edítalos)</label><textarea id="b-crit" style="min-height:150px"></textarea></div>
+    <div class="full" id="b-vienawrap" hidden><label for="b-viena">Códigos de Viena para la búsqueda figurativa</label><textarea id="b-viena" style="min-height:80px"></textarea></div>
+   </div>
+   <div class="chips" style="margin-top:10px"><a class="btn" href="https://marcanet.impi.gob.mx/marcanet/" target="_blank" rel="noopener" style="text-decoration:none">Abrir Marcanet</a><button class="btn" id="b-copycrit">Copiar criterios</button></div>
+  </div>
+ </div>
+
+ <div class="card" id="b-c2" hidden>
+  <h2><span class="n">2</span>Resultados de Marcanet</h2>
+  <p class="sub">Haz las búsquedas con los criterios y sube los resultados de cada clase por separado (PDF, capturas o texto pegado). Los clasifico por riesgo dentro de cada clase. Repite para todas las clases que quieras revisar.</p>
+  <div class="chips" id="b-gchips" style="margin-bottom:10px"></div>
+  <div style="max-width:320px"><label for="b-gclase">Clase que revisan estos resultados</label><input type="text" id="b-gclase" placeholder="Ejemplo: 25" inputmode="numeric"></div>
+  <div class="row"><label class="btn" for="b-res" style="margin:0">Subir resultados (PDF o imágenes)</label><input type="file" id="b-res" accept="application/pdf,image/*" multiple hidden><span class="st" id="b-resst"></span></div>
+  <textarea id="b-restext" placeholder="O pega aquí el texto de los resultados…" style="min-height:70px;margin-top:10px"></textarea>
+  <div class="row"><button class="btn p" id="b-go2">Agregar y clasificar resultados de esta clase</button><span class="st" id="b-st2"></span></div>
+  <div id="b-tabla"></div>
+ </div>
+
+ <div class="card" id="b-c3" hidden>
+  <h2><span class="n">3</span>Fichas de los antecedentes relevantes</h2>
+  <p class="sub">Para cada antecedente marcado, sube la captura de su ficha en Marcanet o llena los datos. Así puedo ver vigencia, uso y posibles vías de ataque.</p>
+  <div id="b-fichas"></div>
+  <div class="row"><button class="btn p" id="b-go4">Preparar informe</button><div class="chips"><label><input type="checkbox" id="b-rev" checked> Revisión independiente</label></div><span class="st" id="b-st4"></span></div>
+ </div>
+
+ <div class="card" id="b-c4" hidden>
+  <h2><span class="n">4</span>Informe de búsqueda</h2>
+  <p class="sub">Orientativo: no sustituye la búsqueda oficial ante el IMPI. Lo resaltado en amarillo requiere tu verificación.</p>
+  <div class="paper" id="b-paper"></div>
+  <div class="row"><button class="btn p" id="b-word">Descargar Word</button><button class="btn" id="b-copy">Copiar texto</button><button class="btn" id="b-reset">Nueva búsqueda</button><span class="st" id="b-st5"></span></div>
+  <div id="b-obsbox" hidden><h3 style="margin:18px 0 0;font-size:17px">Observaciones del revisor</h3><ul class="obs" id="b-obs"></ul></div>
+ </div>
+</section>
+
+<section id="v-clasif" hidden>
+ <div class="card">
+  <h2><span class="n">1</span>Qué se va a proteger</h2>
+  <p class="sub">Describe el negocio, los productos o los servicios con tus palabras. Te propongo las clases y la redacción conforme a la Clasificación de Niza vigente y a los criterios del IMPI.</p>
+  <div class="grid">
+   <div class="full"><label for="k-desc">Descripción del negocio, productos o servicios</label><textarea id="k-desc" style="min-height:140px" placeholder="Ejemplo: marca de cosméticos veganos; vende cremas, sueros y jabones en su tienda en línea y en tiendas departamentales; también ofrece talleres de cuidado de la piel."></textarea></div>
+   <div><label for="k-signo">Signo (opcional)</label><input type="text" id="k-signo"></div>
+   <div><label>Idioma del resultado</label><div class="chips"><label><input type="radio" name="klang" value="es" checked> Español</label><label><input type="radio" name="klang" value="en"> Inglés</label></div></div>
+   <div class="full"><label for="k-desc0">Descripción ya presentada u objetada por el IMPI (opcional)</label><textarea id="k-desc0" style="min-height:70px" placeholder="Pega la descripción para revisarla o corregirla."></textarea></div>
+  </div>
+  <div id="k-refsel"></div>
+  <div class="row"><button class="btn p" id="k-go">Clasificar</button><button class="btn" id="k-stop" hidden>Detener</button><span class="st" id="k-st"></span></div>
+  <div class="chips" style="margin-top:12px"><a class="btn" href="https://clasniza.impi.gob.mx/" target="_blank" rel="noopener" style="text-decoration:none">ClasNiza (IMPI)</a><a class="btn" href="https://nclpub.wipo.int/es" target="_blank" rel="noopener" style="text-decoration:none">Niza (OMPI)</a></div>
+ </div>
+ <div class="card" id="k-c2" hidden>
+  <h2><span class="n">2</span>Clasificación propuesta</h2>
+  <p class="sub">Orientativa: confirma cada término en ClasNiza antes de presentar. [NIZA] y [IMPI] indican la lista de donde viene el término; lo marcado en amarillo requiere verificación.</p>
+  <div class="paper" id="k-paper"></div>
+  <div class="row"><button class="btn p" id="k-word">Descargar Word</button><button class="btn" id="k-copy">Copiar texto</button><span class="st" id="k-st2"></span></div>
+ </div>
+ <div class="card">
+  <h2>Documentos de referencia del IMPI</h2>
+  <p class="sub">La app no puede consultar sitios externos. Sube aquí, una sola vez, la lista complementaria, las observaciones generales de clasificación u otros criterios del IMPI (PDF, Word o texto) y se usarán en cada clasificación. Se guardan en tu espacio privado.</p>
+  <div id="k-refs"></div>
+  <div class="row"><label class="btn" for="k-reffile" style="margin:0">Agregar documento</label><input type="file" id="k-reffile" accept=".pdf,.docx,.txt,.md" multiple hidden><span class="st" id="k-refst"></span></div>
+ </div>
+</section>
+
+<section id="v-consultas" hidden>
+ <div class="card">
+  <h2>Conversación</h2>
+  <p class="sub">Pregunta sobre propiedad intelectual o derecho mexicano en general. Puedes adjuntar documentos o fotos. La conversación se guarda solo en este navegador.</p>
+  <div id="q-log"></div>
+  <label for="q-in" style="margin-top:12px">Tu pregunta</label>
+  <textarea id="q-in" placeholder="Ejemplo: ¿Qué vía conviene contra un tercero que usa una marca idéntica a la de mi cliente en redes sociales?"></textarea>
+  <div class="row" style="margin-top:8px"><label class="btn" for="q-file" style="margin:0">Adjuntar</label><input type="file" id="q-file" accept=".pdf,.docx,.txt,.md,image/*" multiple hidden><span class="st" id="q-att"></span></div>
+  <div class="row"><button class="btn p" id="q-send">Enviar</button><button class="btn" id="q-stop" hidden>Detener</button><button class="btn" id="q-new">Nueva consulta</button><span class="st" id="q-st"></span></div>
+ </div>
+</section>
+
+<section id="v-estilos" hidden>
+ <div class="card">
+  <h2>Mis estilos</h2>
+  <p class="sub">Cada estilo es para un módulo y solo lo ves tú. En cada módulo eliges entre la guía base y tus estilos; si eliges uno tuyo, manda el tuyo y la guía base solo completa lo que el tuyo no cubra.</p>
+  <div id="proflist"></div>
+  <p class="st" id="storest"></p>
+ </div>
+ <div class="card">
+  <h2 id="pe-title">Nuevo estilo</h2>
+  <p class="sub">Elige el módulo y sube de 3 a 10 documentos tuyos de ese tipo (.docx, .pdf o .txt). El texto se extrae en tu navegador y se envía a Claude solo para escribir la guía; los archivos no se guardan.</p>
+  <div class="grid">
+   <div class="full"><label for="pe-tipo">Módulo</label><select id="pe-tipo"></select></div>
+   <div class="full"><label for="pe-name">Nombre del estilo</label><input type="text" id="pe-name" placeholder="Ejemplo: Reportes a corresponsales en inglés"></div>
+   <div class="full"><label class="btn" for="pe-files" style="width:max-content">Elegir archivos</label><input type="file" id="pe-files" multiple accept=".docx,.pdf,.txt,.md" hidden><p class="st" id="pe-st"></p></div>
+  </div>
+  <div class="row"><button class="btn p" id="pe-gen" disabled>Crear guía de estilo</button></div>
+  <label for="pe-guide" style="margin-top:16px">Guía de estilo (puedes editarla a mano)</label>
+  <textarea id="pe-guide" style="min-height:260px"></textarea>
+  <div class="row"><button class="btn p" id="pe-save">Guardar estilo</button><button class="btn" id="pe-new">Limpiar</button><span class="st" id="pe-st2"></span></div>
+ </div>
+</section>
+
+<section id="v-ayuda" hidden>
+ <div class="card help">
+  <h2>Cómo funciona</h2>
+  <ol>
+   <li><b>Captura.</b> Foto o PDF del oficio. Las páginas se preparan en tu navegador.</li>
+   <li><b>Lectura.</b> Claude lee el oficio y extrae expediente, folio, signo, titular, clases, tipo de oficio, fundamento, objeciones y anterioridades, e identifica si viene del IMPI o es una designación vía OMPI.</li>
+   <li><b>Base del IMPI.</b> Desde el paso 2 abres la consulta pública (Marcanet, TMview, Global Brand Database o Madrid Monitor) con el número ya copiado, subes una captura o pegas el texto de la ficha y la app te propone los datos que faltan o no coinciden con el oficio. Nada se aplica sin que lo marques.</li>
+   <li><b>Búsquedas.</b> En la pestaña Búsqueda describes el signo y los productos; la app propone clases de Niza, criterios para Marcanet y, si hay diseño, códigos de Viena. Subes los resultados en PDF, la app los clasifica por riesgo, te pide la ficha de los relevantes (titular, vigencia, declaración de uso, renovación) y prepara el informe de viabilidad en Word.</li>
+   <li><b>Clasificación.</b> Describes el negocio y la app propone clases y redacción conforme a Niza vigente, marcando cada término como Niza, IMPI o por verificar. Si cargas la lista complementaria u observaciones del IMPI, las usa como referencia prioritaria.</li>
+   <li><b>Consultas.</b> Un chat para dudas de propiedad intelectual y derecho en general, con adjuntos; la conversación se queda en tu navegador.</li>
+   <li><b>Plazo.</b> Se estima el plazo inicial de dos meses y la prórroga de dos meses más, contados desde la notificación y corridos al siguiente día hábil si caen en fin de semana. No considera días festivos ni vacaciones del IMPI: verifícalo siempre.</li>
+   <li><b>Redacción.</b> Con tu estilo y las reglas técnicas, se redacta el reporte (correo al cliente, con notas internas) o la contestación.</li>
+   <li><b>Revisión independiente.</b> Otra consulta, que solo ve el oficio y el borrador, corrige errores y lista lo que no pudo confirmar.</li>
+   <li><b>Word.</b> Texto justificado, interlineado sencillo y 0 pt antes y después de cada párrafo.</li>
+  </ol>
+  <h3 style="font-size:17px">Privacidad y límites</h3>
+  <p>Cada consulta usa la cuenta de Claude de quien abre la página; no hay claves ni servidores propios. Las imágenes del oficio no se guardan. Tus guías de estilo se guardan en un espacio privado de tu cuenta; el perfil del despacho lo ve todo el equipo con acceso a esta copia del portal y solo su propietario o editores lo cambian. Cada despacho usa su propia copia: los datos de un despacho no se ven en la copia de otro. Es un prototipo: el resultado es un borrador que requiere revisión y firma de un abogado; no inventa tarifas, artículos ni tesis, y marca entre corchetes lo que debes completar o verificar.</p>
+ </div>
+</section>
+</main>
+</div>
+</div>
+
+<script type="text/plain" id="kb">
+CONOCIMIENTO TÉCNICO (México, marcas):
+- Ley aplicable: Ley Federal de Protección a la Propiedad Industrial (LFPPI); supletoria: Ley Federal de Procedimiento Administrativo (LFPA). Escribe siempre el nombre correcto de la ley.
+- Plazo para contestar oficios: dos meses desde la notificación (arts. 21 y 225 LFPPI según la práctica del despacho de referencia); prórroga de dos meses adicionales con pago (art. 226 LFPPI). Si no se contesta, la solicitud se tiene por abandonada. Presenta los plazos como sujetos a verificación con el calendario oficial del IMPI.
+- Impedimentos del art. 173 LFPPI: fracciones de descriptividad/falta de distintividad (I, IV, VI), engaño o falsas indicaciones, nombre de persona famosa (XIII), y anterioridad o semejanza en grado de confusión con signo registrado o en trámite para productos o servicios iguales o similares (XVIII). Usa solo fracciones que consten en el oficio.
+- Anterioridades: requisitos acumulativos (semejanza en grado de confusión + identidad o similitud de productos/servicios); análisis fonético (separación silábica), gráfico (impresión de conjunto) y conceptual; marca en su conjunto sin fraccionarla; principio de especialidad; coexistencia de registros en la clase (mantener criterio); falta de oposición del titular citado como aceptación tácita. Vías alternas: limitar productos/servicios, carta de consentimiento, investigación de uso para caducidad, nulidad.
+- Descriptividad: fundamentación y motivación (art. 3 LFPA), signo evocativo vs descriptivo, análisis en conjunto, registros coexistentes, registros en el extranjero; opción de no reivindicar la denominación y proteger solo el diseño.
+- Requisitos de forma: explicar cada término con productos análogos de la Clasificación de Niza; proponer redacción clara o eliminar el término; cerrar con la descripción final completa; la aclaración no es adición ni modificación.
+- Registro internacional (OMPI / Protocolo de Madrid): la designación de México se divide por clases (México no es multiclase en la práctica del IMPI); el IMPI no reclasifica un R.I.; la notificación se hace conforme al Protocolo de Madrid y normalmente se informa a un corresponsal extranjero; los registros concedidos requieren declaración de uso dentro de los tres meses posteriores al tercer aniversario.
+- Oposiciones: si el oficio informa una oposición, sepárala de lo citado de oficio por el IMPI y respóndela punto por punto.
+</script>
+
+<script type="text/plain" id="obsniza">
+Observaciones generales (IMPI, ClasNiza)
+Las indicaciones de los productos o servicios que figuran en los títulos de las clases constituyen indicaciones generales relativas a los sectores a los que pertenecen en principio estos productos o servicios. Es por ello que resulta importante consultar la lista alfabética para asegurarse de la clasificación exacta de cada producto o servicio concreto.
+Productos
+Si un producto no puede clasificarse con ayuda de la lista de clases, de las notas explicativas o de la lista alfabética, las siguientes observaciones indican los criterios que conviene aplicar:
+a. un producto acabado se clasifica, en principio, según su función o su finalidad. Si la función o la finalidad de un producto acabado no se menciona en ningún título de las clases, este producto se clasifica por analogía con otros productos acabados similares que figuren en la lista alfabética. Si no existe ninguno, se aplican otros criterios tales como la materia de la que está hecho o su modo de funcionamiento:
+b. un producto acabado con usos múltiples [como un radiodespertador] puede clasificarse en todas las clases que correspondan a cada una de sus funciones o de sus finalidades. Ahora bien, si un producto tiene una finalidad principal, deberá ser clasificado en la clase correspondiente. Si estas funciones o finalidades no se mencionan en ningún título de las clases, se aplican los otros criterios mencionados en el apartado a]:
+c. las materias primas, en bruto o semielaboradas, se clasifican, en principio, teniendo en cuenta la materia de la que están constituidas;
+d. los productos destinados a formar parte de otro producto se clasifican, en principio, en la misma clase que este último siempre que los productos de este género no puedan, normalmente, tener otras aplicaciones. En todos los demás casos, se aplica el criterio establecido en el apartado a]:
+e. si un producto, acabado o no, que debe ser clasificado en función de la materia de la que está constituido está de hecho constituido por materias diferentes, la clasificación se hace, en principio, en función de la materia predominante;
+f. los estuches adaptados a los productos que van a contener se clasifican, en principio, en la misma clase que estos últimos.
+Servicios
+Si un servicio no puede clasificarse con ayuda de la lista de clases, las notas explicativas o la lista alfabética, las observaciones siguientes indican los criterios que conviene aplicar:
+a. los servicios se clasifican, en principio, según las ramas de las actividades definidas por los títulos de las clases de servicios y sus notas explicativas o, si no se especifican, por analogía con otros servicios similares que figuren en la lista alfabética:
+b. todos los servicios de alquiler se clasifican, en principio, en las mismas clases en que se clasifican los servicios que se prestan mediante los objetos alquilados [por ejemplo, el alquiler de teléfonos, que pertenece a la cl. 38]. Los servicios de arrendamiento son similares a los servicios de alquiler y por lo tanto deberán clasificarse de la misma manera. Sin embargo, el arrendamiento con opción de compra [leasing] se clasifica en la cl. 36, por tratarse de un servicio financiero.
+c. los servicios de asesoramiento, información o consultoría se clasifican, en principio, en la misma clase que los servicios sobre los que versa el asesoramiento, la información o la consultoría. Por ejemplo, consultoría sobre transporte [cl. 39], consultoría sobre dirección de negocios [cl. 35], consultoría financiera [cl. 36]. consultoría sobre belleza [cl. 44]. La prestación de servicios de asesoramiento, información o consultoría por vía electrónica [por teléfono, por vía informática] no tiene efectos sobre la clasificación del servicio.
+d. en principio, el medio por el que se presta un servicio no incide en la clasificación de los servicios. Por ejemplo, la consultoría financiera se clasifica en la cl. 36 independientemente de que los servicios sean prestados en persona, por teléfono, en línea o en un entorno virtual. Ahora bien, esta observación no se aplica si la finalidad o el resultado de un servicio cambia debido a su medio o lugar de prestación. Este es el caso, por ejemplo, cuando determinados servicios son prestados en un entorno virtual. Por ejemplo, los servicios de transporte pertenecientes a la cl. 39 implican el traslado de productos o personas de un lugar físico a otro. Ahora bien, en un entorno virtual, estos servicios no tienen la misma finalidad o el mismo resultado y deben precisarse para ser clasificados adecuadamente; por ejemplo, los servicios de viajes simulados prestados en entornos virtuales con fines de entretenimiento [cl. 41].
+e. en principio, los servicios prestados en el marco de las franquicias se clasifican en la misma clase que los servicios específicos que brinda el franquiciador [por ejemplo, el asesoramiento comercial relacionado con las franquicias [cl. 35], los servicios financieros relacionados con las franquicias [cl. 36] y los servicios jurídicos relacionados con franquicias [cl. 45].
+</script>
+
+<script type="text/plain" id="ejemplo">
+GUÍA DE ESTILO AVA (precargada)
+
+A. REPORTE DE OFICIO
+- Es un CORREO al cliente o corresponsal, no un memorándum. Sin membrete ni firma en el cuerpo (la pone el correo).
+- Tres públicos: corresponsal extranjero (inglés, o español si es hispanohablante), cliente directo empresa y cliente persona física (español, con tuteo: "Estimada [Nombre]:"). En inglés: "Dear [Name]," o "Dear Colleagues,". No mezcles tú y ustedes.
+- Encabezado en negrita-cursiva:
+  EN: ***RE: Trademark application No. [No.] "[SIGNO]" (& DESIGN) in class [NN].*** / ***Owner: [TITULAR]*** / ***Your ref.: please provide.*** / ***Our ref.: [TM#####]***
+  ES corresponsal: ***Re.: Expediente de solicitud de marca No. [No.] "[SIGNO]" (Y DISEÑO) en clase [NN]; a nombre de [TITULAR].*** / ***Su referencia: favor de proporcionar.*** / ***Nuestra referencia: [No.]***
+  ES cliente directo: ***MÉXICO - Solicitud No. [No.] "[SIGNO]" (Y DISEÑO) en clase [NN] internacional, propiedad de [TITULAR].***
+- Apertura: "I hope this email finds you well." / "Esperamos que al momento del presente correo, te encuentres bien." / "Con el gusto de saludarte." Variante: "El motivo del presente correo es para informarte que a través del oficio con número de folio [..]...". EN: "Kindly be advised that..." / "Please be advised that on [fecha] IMPI notified us...".
+- Aviso del oficio: "In connection with the above-referenced matter, please be informed that the Mexican Trademark Office issued official communication No. [No.] by which such authority [requires the following: / is considering as a legal impediment that... / has cited as an obstacle the following trademark registrations:]" / "...el IMPI emitió el oficio No. [No.] por virtud del cual requirió:".
+- Si hay historia previa: "Como contexto, les recordamos..." / "Primero que nada, como recordarás...". Requisito sencillo: "Se trata de un requisito de forma y no de una objeción al registro."
+- Cita textual del oficio en bloque citado, negrita-cursiva, entre comillas y con "..." al inicio y al final (requisitos, descriptividad); paráfrasis en un párrafo si es impedimento.
+- Anterioridades: tabla por cada marca citada, numeradas 1), 2)...: Trademark | Application no. | Application date | Registration no. | Registration date | Class | Goods/Services | Owner | Status ("In full force and effect until..." y "grace period until..." si aplica).
+- Requisitos de forma: por cada punto, qué quiere decir el examinador, propuesta de redacción (o eliminar el término) y qué información se necesita; cerrar con la descripción final completa en mayúsculas, negrita-cursiva.
+- Estrategia: "In this regard, we suggest filing a response... arguing, among other points, that..." o "Based on the above, we can choose one of the following options: a) ... b) ...". Opciones en incisos; argumentos en viñetas. Pide al cliente información concreta (links, imágenes, explicación técnica; a veces tabla Descripción | Explicación | Links). Vías alternas: carta de consentimiento, investigación de uso y caducidad, limitación de productos.
+- Costos en rango, con la fórmula "-this amount includes expenses and taxes-" / "el cual incluye gastos, aprovechamientos e impuestos"; si se concede, el costo del título aparte. Los montos SIEMPRE se confirman: si no se indicaron honorarios, deja [COSTOS: confirmar].
+- Plazo con fechas en negrita: "Please note that the initial deadline for filing a response lapses on **[fecha]**. Such a deadline can be extended until **[fecha]** (with extra costs), and there are no further extensions available. If the response is not filed within these terms, application No. [..] "[SIGNO]" in class [NN] will be considered **abandoned**." / "contamos con un plazo... que vencerá el próximo **[fecha]**, no obstante, la LFPPI prevé una prórroga automática de dos meses (con un costo adicional), la cual vencerá el **[fecha]**... se considerará como **abandonada**." Si ya es plazo final: "el plazo final e improrrogable... sería el próximo **[fecha]**". Vacaciones del IMPI: "mismo que será recorrido al día en que el IMPI regrese de su periodo vacacional".
+- Cierre: "We look forward to hearing from you, and please do not hesitate to contact us in case you have any comments or questions. Best regards," / "Sin más por el momento, quedamos pendientes de tus comentarios e instrucciones. Saludos," / "Quedamos atentos a tus comentarios e instrucciones para proceder oportunamente. Saludos cordiales,".
+- Registro internacional (Madrid): "Please note that we have reviewed the particulars of the office action...", lista de expedientes divididos por clase y una sección por expediente; cierre "We look forward to receiving your instructions... Sincerely,".
+- Tras el correo, sección "NOTAS INTERNAS (no enviar al cliente)": datos del oficio (folio, fecha, firma, notificación), cálculo del plazo con inhábiles (sujeto a verificación), viabilidad, riesgos de fondo posteriores y pendientes (titular, clase, idioma, honorarios). Datos faltantes como [__].
+
+B. CONTESTACIÓN AL IMPI
+- Español formal, primera persona del apoderado ("mi representada", "mi mandante"), trato "ese H. Instituto".
+- Rubro alineado a la derecha, en mayúsculas: INSTITUTO MEXICANO DE LA PROPIEDAD INDUSTRIAL. / DIRECCIÓN DIVISIONAL DE MARCAS. / SUBDIRECCIÓN DIVISIONAL DE EXAMEN DE SIGNOS DISTINTIVOS. / COORDINACIÓN DEPARTAMENTAL DE EXAMEN DE MARCAS. / Expediente de marca No. [No.] "[SIGNO]" (Y DISEÑO). / Asunto: Se contesta el oficio identificado con el número [folio]. / Clave: [CLAVE: confirmar].
+- Destinatario: C. DIRECTOR GENERAL DEL INSTITUTO MEXICANO DE LA PROPIEDAD INDUSTRIAL. / PRESENTE.
+- Proemio: "[APODERADO, en mayúsculas], abogado, apoderado de [TITULAR], personalidad que tengo debidamente acreditada en el expediente en que se actúa, señalando como domicilio para oír y recibir notificaciones el ubicado en [DOMICILIO DEL DESPACHO], y el correo electrónico [CORREO DE NOTIFICACIONES], autorizando en los términos más amplios del artículo 19 de la LFPA a [AUTORIZADOS], con el debido respeto, comparezco y expongo:". Los datos entre corchetes salen del perfil del despacho.
+- Oportunidad: "Por medio del presente escrito, con fundamento en los artículos 21, 225 y 226 de la LFPPI, vengo en tiempo y forma debidos a dar contestación al oficio de fecha [..], identificado con el número de folio [..], mismo que me fue notificado el [..], por lo que el plazo inicial vence el [..]." Con prórroga: "mi representada decidió acogerse al beneficio establecido en el artículo 226 de la LFPPI... plazo adicional de dos meses... vence el [..]". Inhábil: "y al ser éste un día inhábil, fue recorrido por Ministerio de Ley al [..]". R.I.: "notificado conforme al Protocolo de Madrid". Transcribe el oficio en bloque citado.
+- Bloques previos ("Primero que nada"), en este orden si aplican: suspenso; requisitos de forma; limitación o exclusión de productos con la descripción completa en bloque ("la exclusión... no se debe considerar como una adición o modificación..., sino únicamente una exclusión o limitación"); negativa razonada a suprimir un término. Si se ataca la legalidad del oficio, el fondo va "AD CAUTELAM".
+- Argumentos en capítulos numerados ("I. De la inoperancia de la fracción [..] del artículo 173 de la LFPPI respecto de [registro] debido a que [razón].") con subincisos a), b), c) y subtítulos como "INEXISTENCIA DE SEMEJANZA FONÉTICA EN GRADO DE CONFUSIÓN". Fórmulas: "suponiendo sin conceder", "es de explorado Derecho", "Así las cosas", "Desde esta perspectiva".
+- Tesis transcritas completas solo si se conoce con certeza su registro y rubro; si no, [TESIS: verificar en SJF].
+- Cierre: "Con esta misma fecha se cubre el pago que por concepto de aprovechamientos corresponde." + "Por lo anteriormente fundado y motivado, a ese C. DIRECTOR GENERAL, atentamente solicito:".
+- Petitorios: PRIMERO.- Tener por contestado en tiempo y forma el oficio y reconocida la personalidad. SEGUNDO.- Tomar en consideración los argumentos y desestimar las objeciones. TERCERO.- En el momento procesalmente oportuno, emitir el certificado de registro.
+- Firma: "P.P. de [TITULAR]" / "Lic. [APODERADO]" / "Apoderado" / "En la fecha de su presentación." Fuentes web como notas al pie.
+- Errores a evitar: ley mal nombrada ("Ley Federal de Protección a la Propiedad Industrial"), "COORDINACIÓN DEPARTAMENTAL" mal escrito, titular o folio distintos entre proemio, cuerpo y petitorios, petitorios con saltos, "productos" vs "servicios" según la clase, residuos de otros casos.
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OBS_NIZA=$('#obsniza').textContent.trim(),KB=$('#kb').textContent.trim(), EJEMPLO=$('#ejemplo').textContent.trim();
+let sample=null,downloads=null,db=null,uid=null,maxImgs=8,ctl=null,storeMode='local';
+const S={pages:[],data:null,docs:{},obs:{},cur:null,profiles:[],editId:null};
+const LS='oficio-app.v1';
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(LS+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- tabs ---------- */
+const views=['inicio','nuevo','busqueda','clasif','consultas','estilos','despacho','ayuda','prox'];
+const PROX={
+ contratos:['Contratos','Cotitularidad, cesión, licencia, distribución y más, con banco de cláusulas y datos del cliente precargados.','Fase 3'],
+ concesion:['Reportes de concesión','Del título de registro al reporte para el cliente, con vigencia y fecha de la declaración de uso.','Fase 5'],
+ cartas:['Cartas frecuentes','Consentimiento o coexistencia, requerimiento, poderes, instrucciones a corresponsales y entrega de títulos.','Fase 6'],
+ cotiz:['Cotizaciones','Honorarios del despacho más derechos del IMPI, en Word y conectadas a los reportes.','Fase 4'],
+ revk:['Revisión de contratos','Sube el contrato de un tercero: riesgos de PI con semáforo y redacción alternativa.','Fase 7'],
+ memos:['Memos y noticias','De la publicación en el DOF al memo para los clientes, con sugerencia de a quién enviarlo.','Fase 8'],
+ clientes:['Clientes','Directorio de clientes frecuentes cuyos datos se precargan en contratos, cartas y reportes.','Fase 2'],
+ vobo:['Visto bueno','Roles del equipo, bandeja de revisión, aprobación del socio y bitácora.','Fase 2']};
+const HEADS={inicio:['Inicio','Tu portal de trabajo en propiedad intelectual.'],despacho:['Perfil del despacho','Los datos de tu despacho que se usan en los escritos.'],nuevo:['Del oficio al reporte','Toma una foto del oficio del IMPI u OMPI y obtén el reporte para tu cliente o la contestación, con tu propio estilo y listo en Word.'],busqueda:['Búsqueda de viabilidad','Describe el signo, sube los resultados de Marcanet por clase y obtén el informe de riesgos y estrategia, listo en Word.'],clasif:['Clasificación de productos y servicios','Clases de Niza y redacción aceptable para el IMPI, con la lista complementaria y los criterios que tú cargues.'],consultas:['Consultas','Pregunta sobre propiedad intelectual o derecho en general; adjunta documentos si hace falta.'],estilos:['Tu estilo de redacción','Sube tus reportes y escritos para que cada documento salga con tu estructura, tus fórmulas y tu tono.'],ayuda:['Cómo funciona','Los pasos del asistente, qué se guarda y qué debes verificar siempre.']};
+function show(v){
+  const px=v.startsWith('p-')?PROX[v.slice(2)]:null;
+  if(!px&&(!views.includes(v)||v==='prox'))v='inicio';
+  const base=px?'prox':v;
+  views.forEach(x=>$('#v-'+x).hidden=x!==base);
+  document.querySelectorAll('.nv').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(px){$('#px-t').textContent=px[0];$('#px-d').textContent=px[1];$('#px-f').textContent='En construcción · '+px[2]+' del plan.';$('#hd-t').textContent=px[0];$('#hd-p').textContent='Próximamente en el portal.'}
+  else{$('#hd-t').textContent=HEADS[v][0];$('#hd-p').textContent=HEADS[v][1]}
+  if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v)}catch{}}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;show(b.dataset.v);window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'inicio'));
+$('#i-prox').innerHTML=Object.entries(PROX).sort((a,b)=>a[1][2].localeCompare(b[1][2],'es',{numeric:true})).map(([k,p])=>`<li><b>${esc(p[0])}</b><small>${esc(p[2])}</small></li>`).join('');
+show(location.hash.slice(1)||'inicio');
+
+/* ---------- capabilities ---------- */
+function capWarn(t){const w=$('#capwarn');w.textContent=t;w.hidden=!t}
+(async()=>{
+  if(!window.claude?.use){capWarn('Abre esta página desde Claude (claude.ai o la app) para poder leer oficios.');setTimeout(renderProfiles,0);return}
+  try{sample=await claude.use('sample')}catch{}
+  if(!sample)capWarn('Esta vista no puede consultar a Claude. Abre la página en claude.ai con tu cuenta iniciada.');
+  else{try{const l=await sample.limits();if(l?.images)maxImgs=Math.min(l.images.maxCount||8,12);else capWarn('Esta vista no permite enviar imágenes a Claude; prueba en claude.ai desde el navegador.')}catch{}}
+  try{downloads=await claude.use('downloads')}catch{}
+  try{db=await claude.use('db');const u=await claude.use('user');if(db&&u)uid=await u.id()}catch{db=null}
+  await loadProfiles();
+  await loadDespacho();
+})();
+
+/* ---------- perfil del despacho (shared in this copy; editors and owner write) ---------- */
+const DF=['nombre','apoderado','domicilio','correo','ref','autorizados'];
+let DESP=ls.get('despacho',{});
+function renderDespacho(){
+  DF.forEach(k=>{const el=$('#d-'+k);if(el&&document.activeElement!==el)el.value=DESP[k]||''});
+  $('#firmname').textContent=DESP.nombre||'Tu asistente de propiedad intelectual';
+  $('#i-setup').hidden=!!(DESP.apoderado&&DESP.domicilio);
+}
+async function loadDespacho(){
+  if(db){try{const s=await withTimeout(db.doc('despacho/perfil').get(),10000);if(s.exists){DESP={...s.data()};ls.set('despacho',DESP)}}catch{}}
+  renderDespacho();
+}
+$('#d-save').onclick=async()=>{
+  const d={};DF.forEach(k=>d[k]=$('#d-'+k).value.trim());DESP=d;ls.set('despacho',d);renderDespacho();
+  if(!db){$('#d-st').textContent='Guardado solo en este navegador.';return}
+  $('#d-st').textContent='Guardando…';
+  try{await db.doc('despacho/perfil').set(d);$('#d-st').textContent='Guardado para todo el equipo.'}
+  catch{$('#d-st').textContent='Guardado solo en este navegador: para cambiarlo para todo el equipo necesitas ser propietario o editor de esta copia del portal.'}
+};
+function despachoTxt(){
+  const d=DESP,has=DF.some(k=>d[k]);
+  if(!has)return'DATOS DEL DESPACHO: no se han capturado. Usa marcadores [APODERADO], [DOMICILIO DEL DESPACHO], [CORREO DE NOTIFICACIONES] y [AUTORIZADOS].';
+  return`DATOS DEL DESPACHO (úsalos en proemio, domicilio, autorizados, firma y referencias; si alguno está vacío, deja su marcador):
+Despacho: ${d.nombre||'[DESPACHO]'}
+Apoderado(s): ${d.apoderado||'[APODERADO]'}
+Domicilio para notificaciones: ${d.domicilio||'[DOMICILIO DEL DESPACHO]'}
+Correo para notificaciones: ${d.correo||'[CORREO DE NOTIFICACIONES]'}
+Autorizados: ${d.autorizados||'[AUTORIZADOS]'}
+Prefijo de referencia interna: ${d.ref||'(no indicado)'}`;
+}
+renderDespacho();
+
+/* ---------- monthly work counter (this browser) ---------- */
+const wKey=()=>{const d=new Date();return'work-'+d.getFullYear()+'-'+(d.getMonth()+1)};
+const WL={Reporte:'Reportes',Contestación:'Contestaciones',Busqueda:'Búsquedas',Clasificacion:'Clasificaciones',Consulta:'Consultas'};
+function bumpWork(base){const k=String(base).split(' ')[0],w=ls.get(wKey(),{});w[k]=(w[k]||0)+1;ls.set(wKey(),w);renderWork()}
+function renderWork(){
+  const w=ls.get(wKey(),{}),n=Object.values(w).reduce((a,b)=>a+b,0);
+  $('#w-n').textContent=n.toLocaleString('es-MX');
+  $('#i-work').innerHTML=Object.keys(WL).map(k=>`<div><b>${(w[k]||0).toLocaleString('es-MX')}</b><span>${esc(WL[k])}</span></div>`).join('');
+}
+renderWork();
+const errMsg=e=>({not_granted:'No se dio permiso para usar Claude en esta página.',rate_limited:'Se alcanzó un límite de uso. Intenta de nuevo en unos minutos.',session_expired:'Tu sesión expiró. Vuelve a iniciar sesión en Claude.',image_rejected:'Una imagen no se pudo leer. Prueba con otra foto o el PDF.',prompt_too_large:'El contenido es demasiado largo. Sube menos páginas o menos archivos.',refused:'Claude no pudo procesar este contenido.',invalid_json:'La lectura no salió en el formato esperado. Intenta de nuevo.',images_unavailable:'Esta vista no permite enviar imágenes.',cancelled:'Detenido.'}[e?.code]||'Algo falló al consultar a Claude. Intenta de nuevo.');
+
+/* ---------- image capture ---------- */
+function toBlob(cv,q=.88){return new Promise(r=>cv.toBlob(r,'image/jpeg',q))}
+async function addImage(file){
+  const bm=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>null);
+  if(!bm)throw new Error('img');
+  const k=Math.min(1,2000/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
+  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bm,0,0,cv.width,cv.height);
+  S.pages.push({blob:await toBlob(cv),canvas:cv,name:file.name||'foto'});
+}
+async function addPdf(file){
+  if(!window.pdfjsLib)throw new Error('pdf');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  for(let i=1;i<=Math.min(pdf.numPages,12);i++){
+    $('#imgst').textContent=`Preparando página ${i} de ${pdf.numPages}…`;
+    const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1700/v0.width});
+    const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+    const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:c,viewport:vp}).promise;
+    S.pages.push({blob:await toBlob(cv),canvas:cv,name:`${file.name} p.${i}`});
+  }
+  if(pdf.numPages>12)$('#imgst').textContent='Solo se usan las primeras 12 páginas.';
+}
+async function takeFiles(list){
+  for(const f of list){
+    try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))await addPdf(f);else await addImage(f)}
+    catch{$('#imgst').textContent=`No se pudo leer ${f.name}.`}
+  }
+  renderThumbs();
+}
+function renderThumbs(){
+  $('#thumbs').innerHTML=S.pages.map((p,i)=>`<figure><img alt="Página ${i+1}" src="${URL.createObjectURL(p.blob)}"><button aria-label="Quitar página ${i+1}" data-i="${i}">✕</button></figure>`).join('');
+  const n=S.pages.length;$('#imgst').textContent=n?`${n} página${n>1?'s':''} lista${n>1?'s':''}.`:'';
+  $('#leer').disabled=!n;
+}
+$('#thumbs').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){S.pages.splice(+b.dataset.i,1);renderThumbs()}};
+$('#cam').onchange=e=>{takeFiles([...e.target.files]);e.target.value=''};
+$('#files').onchange=e=>{takeFiles([...e.target.files]);e.target.value=''};
+const dz=$('#drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');takeFiles([...e.dataTransfer.files])};
+
+/* Pages are split in halves when room allows, so small print survives the ~1.2 MP downsizing. */
+async function imagesForClaude(){
+  const out=[],split=S.pages.length*2<=maxImgs;
+  for(const p of S.pages.slice(0,maxImgs)){
+    const cv=p.canvas;
+    if(split&&cv.height>cv.width*1.2){
+      const h=Math.round(cv.height*.53);
+      for(const y of [0,cv.height-h]){const c=document.createElement('canvas');c.width=cv.width;c.height=h;c.getContext('2d').drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);out.push(await toBlob(c))}
+    }else out.push(p.blob);
+  }
+  return out;
+}
+const imgNote=()=>S.pages.length*2<=maxImgs?'Las imágenes son las hojas del oficio en orden; cada hoja viene en dos fragmentos (mitad superior y mitad inferior, con un pequeño traslape).':'Las imágenes son las hojas del oficio en orden.';
+
+/* ---------- options ---------- */
+const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
+const prefs=ls.get('prefs',{});
+if(prefs.font)$('#font').value=prefs.font;
+if(prefs.kind)document.querySelector(`input[name=kind][value=${prefs.kind}]`)?.click();
+document.addEventListener('change',e=>{if(['kind','lang'].includes(e.target.name)||e.target.id==='font'||e.target.id==='perfil')ls.set('prefs',{font:$('#font').value,kind:radio('kind'),perfil:$('#perfil').value})});
+
+/* ---------- step 1: read ---------- */
+const FIELDS=['origen','tipo_oficio','expediente','folio','signo','clases','titular','fecha_oficio','fecha_notificacion','fundamento'];
+$('#leer').onclick=async()=>{
+  if(!sample){capWarn('Abre la página en claude.ai para poder leer oficios.');return}
+  const b=$('#leer');b.disabled=true;$('#st1').textContent='Leyendo el oficio… puede tardar hasta un minuto.';
+  const prompt=`Eres un abogado mexicano experto en marcas. ${imgNote()} Es un oficio emitido por el IMPI en un trámite de signo distintivo: puede ser una solicitud nacional (origen "IMPI") o la designación de México en un registro internacional bajo el Protocolo de Madrid, notificada vía OMPI (origen "OMPI"; suele mencionar el número de registro internacional, la OMPI o una denegación provisional).
+Extrae los datos sin inventar nada. Si un dato no aparece o no es legible, deja "" y explícalo en "advertencias". Fechas en formato AAAA-MM-DD. La fecha de notificación casi nunca aparece en el oficio: si no consta, déjala vacía.
+Responde SOLO con un objeto JSON con esta forma exacta:
+{"origen":"IMPI|OMPI","origen_motivo":"","expediente":"","registro_internacional":"","folio":"","fecha_oficio":"","fecha_notificacion":"","signo":"","tipo_signo":"","titular":"","clases":"","productos_servicios":"","tipo_oficio":"requisitos de forma | anterioridad | descriptividad o impedimento | oposición | combinado | otro","fundamento":"","objeciones":[{"titulo":"","resumen":"","cita":""}],"anterioridades":[{"signo":"","solicitud":"","registro":"","titular":"","clase":"","productos":"","estatus":""}],"plazo_en_oficio":"","firmante":"","advertencias":[]}
+"cita" es la transcripción literal de cada requerimiento u objeción (máximo 1,500 caracteres cada una).`;
+  try{
+    const d=await sample.json(prompt,{images:await imagesForClaude(),modelTier:'default'});
+    if(!d||typeof d!=='object')throw{code:'invalid_json'};
+    S.data=d;fillForm(d);$('#c2').hidden=false;$('#st1').textContent='Listo.';$('#c2').scrollIntoView({behavior:'smooth'});
+  }catch(e){$('#st1').textContent=errMsg(e)}
+  b.disabled=false;
+};
+function fillForm(d){
+  FIELDS.forEach(k=>{const el=$('#f-'+k);if(!el)return;let v=d[k]??'';if(k==='origen')v=/OMPI/i.test(v)?'OMPI':'IMPI';if(el.type==='date'&&!/^\d{4}-\d\d-\d\d$/.test(v))v='';el.value=v});
+  const adv=[...(d.advertencias||[])];if(!d.fecha_notificacion)adv.unshift('Captura la fecha de notificación para calcular el plazo.');
+  $('#advert').innerHTML=adv.filter(Boolean).map(a=>`<div class="warn">${esc(a)}</div>`).join('');
+  const objs=(d.objeciones||[]).map((o,i)=>`<div class="obj"><b>${i+1}. ${esc(o.titulo)}</b><br>${esc(o.resumen)}${o.cita?`<q>${esc(o.cita.slice(0,400))}${o.cita.length>400?'…':''}</q>`:''}</div>`).join('');
+  const ants=(d.anterioridades||[]).filter(a=>a.signo||a.registro).map(a=>`<li>${esc(a.signo)} · ${esc(a.registro||a.solicitud)} · cl. ${esc(a.clase)} · ${esc(a.titular)}</li>`).join('');
+  $('#objs').innerHTML=(objs?'<h3 style="font-size:16px;margin:16px 0 4px">Objeciones</h3>'+objs:'')+(ants?`<h3 style="font-size:16px;margin:12px 0 4px">Anterioridades citadas</h3><ul>${ants}</ul>`:'');
+  calcPlazos();renderImpLinks();
+}
+FIELDS.forEach(k=>$('#f-'+k).addEventListener('input',()=>{if(S.data)S.data[k]=$('#f-'+k).value;if(k.startsWith('fecha'))calcPlazos()}));
+
+/* ---------- IMPI public database: user brings the ficha, app proposes, user confirms ---------- */
+const IMP_LINKS=[['Marcanet (IMPI)','https://marcanet.impi.gob.mx/marcanet/'],['TMview','https://www.tmdn.org/tmview/'],['Global Brand Database (OMPI)','https://branddb.wipo.int/']];
+function renderImpLinks(){
+  const l=[...IMP_LINKS];if($('#f-origen').value==='OMPI')l.push(['Madrid Monitor (OMPI)','https://www3.wipo.int/madrid/monitor/']);
+  const num=$('#f-expediente').value.trim();
+  $('#implinks').innerHTML=l.map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')+(num?`<button class="btn" id="impcopy">Copiar No. ${esc(num)}</button>`:'');
+}
+$('#implinks').onclick=async e=>{if(e.target.id!=='impcopy')return;try{await navigator.clipboard.writeText($('#f-expediente').value.trim());$('#impst2').textContent='Número copiado.'}catch{$('#impst2').textContent='Copia el número desde el campo Expediente.'}};
+['f-origen','f-expediente'].forEach(id=>$('#'+id).addEventListener('input',renderImpLinks));
+S.imp=[];
+$('#impfiles').onchange=async e=>{
+  for(const f of e.target.files){
+    try{
+      if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+        for(let i=1;i<=Math.min(pdf.numPages,4);i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1500/v0.width});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:c,viewport:vp}).promise;S.imp.push(await toBlob(cv))}
+      }else S.imp.push(f);
+    }catch{$('#impst').textContent=`No se pudo leer ${f.name}.`}
+  }
+  S.imp=S.imp.slice(0,6);$('#impst').textContent=S.imp.length?`${S.imp.length} imagen(es) de la ficha listas.`:'';e.target.value='';
+};
+const IMP_FIELDS={expediente:'Expediente',signo:'Signo',tipo_signo:'Tipo de signo',titular:'Titular',clases:'Clase(s)',productos_servicios:'Productos o servicios',fecha_presentacion:'Fecha de presentación',estatus:'Estatus del trámite',apoderado:'Apoderado',registro_internacional:'Registro internacional'};
+$('#impgo').onclick=async()=>{
+  if(!sample)return;
+  const txt=$('#imptext').value.trim();
+  if(!S.imp.length&&!txt){$('#impst2').textContent='Sube una captura o pega el texto de la ficha.';return}
+  const b=$('#impgo');b.disabled=true;$('#impst2').textContent='Leyendo la ficha…';
+  const d=datos();
+  const prompt=`Eres un abogado de marcas en México. ${S.imp.length?'Las imágenes son capturas de la consulta pública de expedientes del IMPI u otra base oficial (Marcanet, TMview, Global Brand Database o Madrid Monitor).':''}${txt?' Abajo va el texto copiado de esa ficha.':''}
+Extrae solo lo que conste en la ficha; no inventes ni completes por inferencia. Puede ser la ficha del expediente del oficio o la de una marca citada como anterioridad.
+Expediente del oficio: ${d.expediente||'(desconocido)'}; signo: ${d.signo||'(desconocido)'}.
+Responde SOLO con JSON:
+{"es_expediente_del_oficio":true,"campos":{"expediente":"","signo":"","tipo_signo":"","titular":"","clases":"","productos_servicios":"","fecha_presentacion":"AAAA-MM-DD","estatus":"","apoderado":"","registro_internacional":""},"anterioridades":[{"signo":"","solicitud":"","registro":"","titular":"","clase":"","productos":"","estatus":"","vigencia":""}],"nota":""}
+Si la ficha es de una anterioridad, deja "campos" vacíos y ponla en "anterioridades". Campos sin dato: "".${txt?'\n\nTEXTO DE LA FICHA:\n'+txt.slice(0,40000):''}`;
+  try{
+    const r=await sample.json(prompt,{images:S.imp.length?S.imp:undefined,modelTier:'default'});
+    showSug(r||{});$('#impst2').textContent=r?.nota?String(r.nota):'Revisa las propuestas y marca las que quieras usar.';
+  }catch(e){$('#impst2').textContent=errMsg(e)}
+  b.disabled=false;
+};
+function showSug(r){
+  const d=datos(),rows=[];
+  for(const[k,lab]of Object.entries(IMP_FIELDS)){
+    const v=String(r.campos?.[k]??'').trim();if(!v)continue;
+    const cur=String(d[k]??'').trim(),same=cur.toLowerCase()===v.toLowerCase();if(same)continue;
+    rows.push({k,lab,v,cur});
+  }
+  const ants=(r.anterioridades||[]).filter(a=>a&&(a.signo||a.registro||a.solicitud));
+  S.sug={rows,ants};
+  $('#impsug').innerHTML=(rows.length?`<table class="sug stack"><thead><tr><th>Usar</th><th>Dato</th><th>En el IMPI</th><th>Actual</th></tr></thead><tbody>${rows.map((x,i)=>`<tr class="${x.cur?'diff':''}"><td><input type="checkbox" data-s="${i}" ${x.cur?'':'checked'} aria-label="Usar ${esc(x.lab)}"></td><td>${esc(x.lab)}</td><td>${esc(x.v)}</td><td>${esc(x.cur)||'<span class="st">vacío</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="st">La ficha no agrega datos nuevos al expediente.</p>')
+   +(ants.length?`<p style="margin:12px 0 4px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sugants" checked style="width:22px;height:22px;accent-color:var(--g)"> Agregar o actualizar ${ants.length} anterioridad(es): ${ants.map(a=>esc(a.signo+' '+(a.registro||a.solicitud))).join('; ')}</label></p>`:'')
+   +(rows.length||ants.length?'<div class="row"><button class="btn p" id="sugok">Aplicar lo marcado</button><span class="st">Los datos que no coinciden con el oficio están resaltados.</span></div>':'');
+}
+$('#impsug').onclick=e=>{
+  if(e.target.id!=='sugok'||!S.sug)return;
+  S.data=S.data||{};const used=[];
+  $('#impsug').querySelectorAll('input[data-s]:checked').forEach(c=>{const x=S.sug.rows[+c.dataset.s];S.data[x.k]=x.v;const el=$('#f-'+x.k);if(el&&el.type!=='date')el.value=x.v;used.push(x.lab)});
+  if($('#sugants')?.checked){
+    const list=S.data.anterioridades=[...(S.data.anterioridades||[])];
+    for(const a of S.sug.ants){const key=String(a.registro||a.solicitud||a.signo).trim();const i=list.findIndex(o=>String(o.registro||o.solicitud||o.signo).trim()===key);if(i>=0)list[i]={...list[i],...Object.fromEntries(Object.entries(a).filter(([,v])=>v))};else list.push(a)}
+    used.push('anterioridades');
+  }
+  S.data.datos_confirmados_impi=[...new Set([...(S.data.datos_confirmados_impi||[]),...used])];
+  const keep=S.data;fillForm(keep);
+  $('#impsug').innerHTML=`<p class="st">Aplicado: ${esc(used.join(', ')||'nada')}. Puedes subir otra ficha (por ejemplo, de una anterioridad).</p>`;S.imp=[];$('#impst').textContent='';$('#imptext').value='';
+};
+
+/* ---------- deadlines ---------- */
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+function addMonths(d,n){const r=new Date(d.getFullYear(),d.getMonth()+n,1),last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r}
+function habil(d){const r=new Date(d);while(r.getDay()===0||r.getDay()===6)r.setDate(r.getDate()+1);return r}
+const fmt=(d,l)=>d?d.toLocaleDateString(l==='en'?'en-US':'es-MX',{day:'numeric',month:'long',year:'numeric'}):'';
+function plazos(){
+  const n=pd($('#f-fecha_notificacion').value);if(!n)return null;
+  const a=addMonths(n,2),b=addMonths(n,4);
+  return{notif:n,ini:habil(a),pro:habil(b),movedA:a.getDay()%6===0,movedB:b.getDay()%6===0};
+}
+function calcPlazos(){
+  const p=plazos();
+  $('#plazos').innerHTML=p?`<div><span>Notificación</span><b>${esc(fmt(p.notif))}</b></div><div><span>Plazo inicial (2 meses)</span><b>${esc(fmt(p.ini))}</b></div><div><span>Con prórroga (+2 meses)</span><b>${esc(fmt(p.pro))}</b></div>`:'';
+  $('#plazonota').textContent=p?'Estimación sujeta a verificación: no considera días festivos ni vacaciones del IMPI'+(p.movedA||p.movedB?'; se corrió al lunes por caer en fin de semana':'')+'.':'Sin fecha de notificación no se calcula el plazo.';
+}
+function plazoTexto(){const p=plazos();if(!p)return'Fecha de notificación no proporcionada: deja las fechas como [FECHA: verificar].';return`Notificación: ${fmt(p.notif)}. Plazo inicial estimado: ${fmt(p.ini)}. Plazo con prórroga de dos meses: ${fmt(p.pro)}. Estimación sujeta a verificación (días inhábiles y vacaciones del IMPI).`}
+
+/* ---------- profiles ---------- */
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+async function loadProfiles(){
+  let list=null;
+  if(db&&uid){try{const snap=await withTimeout(db.collection('data/users/'+uid).get(),10000);list=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id})).filter(p=>p.tipo==='estilo');storeMode='db'}catch{list=null}}
+  if(!list){list=ls.get('estilos',[]);storeMode='local'}
+  S.profiles=list;renderProfiles();
+}
+/* Styles belong to one module (doc). Styles saved before modules existed have no doc: they count as Oficios and also show in Búsqueda, as they did before. New modules add an entry here. */
+const MODS={
+ oficios:{n:'Oficios (reportes y contestaciones)',sel:'#perfil',docs:'reportes de oficio (correos a clientes) y/o contestaciones de oficio al IMPI',secc:'Separa "A. REPORTE DE OFICIO" y "B. CONTESTACIÓN AL IMPI" (omite la sección de la que no haya ejemplos). Incluye también cómo cita el oficio, proemio, petitorios y firma.'},
+ busqueda:{n:'Búsquedas (informes de viabilidad)',sel:'#b-perfil',docs:'informes de búsqueda de viabilidad de marcas enviados a clientes',secc:'Incluye cómo presenta la conclusión de viabilidad, las tablas de antecedentes, el análisis de riesgo, la estrategia y el aviso final.'}};
+const MODS_PRONTO=['Contratos','Cartas frecuentes','Reportes de concesión','Memos y noticias','Cotizaciones'];
+const BASE={id:'ejemplo',nombre:'Guía AVA (precargada)',guia:EJEMPLO,fijo:true};
+const modOf=p=>p.doc||'oficios';
+function allProfiles(mod){return[BASE,...[...S.profiles].reverse().filter(p=>!mod||modOf(p)===mod||(!p.doc&&mod==='busqueda'))]}
+function selPref(mod){return mod==='oficios'?ls.get('prefs',{}).perfil:ls.get('psel-'+mod,null)}
+function renderProfiles(){
+  for(const[mod,m]of Object.entries(MODS)){
+    const sel=$(m.sel);if(!sel)continue;const list=allProfiles(mod);
+    const cur=sel.value&&sel.value!=='ejemplo'?sel.value:(selPref(mod)||list[1]?.id||'ejemplo');
+    sel.innerHTML=list.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('');
+    sel.value=list.some(p=>p.id===cur)?cur:'ejemplo';
+  }
+  const pt=$('#pe-tipo'),pv=pt.value;
+  pt.innerHTML=Object.entries(MODS).map(([k,m])=>`<option value="${k}">${esc(m.n)}</option>`).join('')+MODS_PRONTO.map(n=>`<option disabled>${esc(n)} (próximamente)</option>`).join('');
+  if(pv&&MODS[pv])pt.value=pv;
+  const row=p=>`<div class="prof"><div><b>${esc(p.nombre)}</b><small>${p.fijo?'Base para todos los módulos. Si eliges un estilo tuyo, manda el tuyo y esta guía solo cubre lo que el tuyo no trae.':'Actualizado '+esc(p.fecha||'')}</small></div><div class="chips">${p.fijo?`<button class="btn" data-dup="${esc(p.id)}">Duplicar</button>`:`<button class="btn" data-ed="${esc(p.id)}">Editar</button><button class="btn" data-del="${esc(p.id)}">Eliminar</button>`}</div></div>`;
+  $('#proflist').innerHTML=row(BASE)+Object.entries(MODS).map(([k,m])=>{const mine=S.profiles.filter(p=>modOf(p)===k).reverse();return`<h3 style="font-size:16px;margin:16px 0 4px">${esc(m.n)}</h3>${mine.length?mine.map(row).join(''):`<p class="st" style="margin:0">Aún no tienes estilos para este módulo. <button class="btn" data-addstyle="${k}" style="min-height:36px;padding:4px 12px">+ Agregar</button></p>`}`}).join('');
+  $('#storest').textContent=storeMode==='db'?'Tus estilos se guardan en tu cuenta, en un espacio privado.':'Tus estilos se guardan solo en este navegador.';
+}
+document.addEventListener('change',e=>{const m=e.target.dataset?.mod;if(m&&m!=='oficios')ls.set('psel-'+m,e.target.value)});
+function newStyle(mod){
+  show('estilos');$('#pe-new').click();if(MODS[mod])$('#pe-tipo').value=mod;
+  $('#pe-title').scrollIntoView({behavior:'smooth'});$('#pe-name').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-addstyle]');if(b){e.preventDefault();newStyle(b.dataset.addstyle)}});
+$('#proflist').onclick=async e=>{
+  const t=e.target.closest('button');if(!t||t.dataset.addstyle)return;
+  const p=allProfiles().find(x=>x.id===(t.dataset.dup||t.dataset.ed||t.dataset.del));if(!p)return;
+  if(t.dataset.del){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='¿Seguro? Eliminar';return}await delProfile(p.id);return}
+  S.editId=t.dataset.ed?p.id:null;$('#pe-name').value=t.dataset.dup?'Mi versión de la guía AVA':p.nombre;$('#pe-guide').value=p.guia;
+  if(!p.fijo)$('#pe-tipo').value=modOf(p);
+  $('#pe-title').textContent=S.editId?'Editar estilo':'Nuevo estilo';$('#pe-name').focus();
+};
+async function persist(){
+  ls.set('estilos',S.profiles);
+}
+async function saveProfile(p){
+  const i=S.profiles.findIndex(x=>x.id===p.id);if(i>=0)S.profiles[i]=p;else S.profiles.push(p);
+  if(storeMode==='db'){try{await db.collection('data/users/'+uid).doc(p.id).set(p)}catch{storeMode='local'}}
+  if(storeMode==='local')await persist();
+  renderProfiles();
+}
+async function delProfile(id){
+  S.profiles=S.profiles.filter(x=>x.id!==id);
+  if(storeMode==='db'){try{await db.collection('data/users/'+uid).doc(id).delete()}catch{}}else await persist();
+  renderProfiles();
+}
+$('#pe-save').onclick=async()=>{
+  const nombre=$('#pe-name').value.trim(),guia=$('#pe-guide').value.trim();
+  if(!nombre||!guia){$('#pe-st2').textContent='Ponle nombre y escribe o genera la guía.';return}
+  const doc=MODS[$('#pe-tipo').value]?$('#pe-tipo').value:'oficios';
+  const p={tipo:'estilo',doc,id:S.editId||'estilo-'+Date.now(),nombre,guia,fecha:new Date().toLocaleDateString('es-MX')};
+  await saveProfile(p);S.editId=p.id;$(MODS[doc].sel).value=p.id;
+  if(doc==='oficios')ls.set('prefs',{...ls.get('prefs',{}),perfil:p.id});else ls.set('psel-'+doc,p.id);
+  $('#pe-st2').textContent=`Guardado. Ya está seleccionado en ${MODS[doc].n}.`;
+};
+$('#pe-new').onclick=()=>{S.editId=null;$('#pe-name').value='';$('#pe-guide').value='';$('#pe-st').textContent='';S.peTexts=[];$('#pe-gen').disabled=true;$('#pe-title').textContent='Nuevo estilo'};
+
+async function fileText(f){
+  if(/\.docx$/i.test(f.name)){if(!window.mammoth)throw 0;return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(/\.pdf$/i.test(f.name)){
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+    for(let i=1;i<=Math.min(pdf.numPages,15);i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}
+    return t;
+  }
+  return f.text();
+}
+$('#pe-files').onchange=async e=>{
+  const fs=[...e.target.files].slice(0,10);S.peTexts=[];$('#pe-st').textContent='Extrayendo texto…';
+  for(const f of fs){try{const t=(await fileText(f)).trim();if(t)S.peTexts.push({n:f.name,t:t.slice(0,18000)})}catch{}}
+  $('#pe-st').textContent=S.peTexts.length?`${S.peTexts.length} archivo(s) listos: ${S.peTexts.map(x=>x.n).join(', ')}`:'No se pudo extraer texto. Si es un PDF escaneado, sube el .docx.';
+  $('#pe-gen').disabled=!S.peTexts.length;e.target.value='';
+};
+$('#pe-gen').onclick=async()=>{
+  if(!sample)return;const b=$('#pe-gen');b.disabled=true;$('#pe-st').textContent='Analizando tus escritos… puede tardar un par de minutos.';
+  const docs=S.peTexts.map((x,i)=>`=== DOCUMENTO ${i+1} ===\n${x.t}`).join('\n\n');
+  const M=MODS[$('#pe-tipo').value]||MODS.oficios;
+  const prompt=`Eres un abogado senior de propiedad intelectual en México. Abajo hay ${M.docs} escritos por un mismo abogado o despacho.
+Escribe una GUÍA DE ESTILO que permita a otro redactor imitarlo con fidelidad. ${M.secc} Incluye: estructura y orden de secciones; encabezados exactos (como plantilla); saludos, aperturas y cierres textuales; trato (tú/usted/ustedes) e idioma según destinatario; cómo presenta opciones y argumentos; tablas que usa; fórmulas recurrentes literales; cómo expresa costos (rangos y fórmulas; si aparecen montos, indícalos como referencia "por confirmar") y plazos; tono y longitud típicos; uso de negritas y cursivas.
+CONFIDENCIALIDAD: no copies datos de clientes ni de casos: sustituye nombres de titulares, signos, números de expediente, folios, fechas, montos de casos concretos, personas y domicilios por marcadores como [TITULAR], [SIGNO], [No.], [FECHA], [APODERADO], [DOMICILIO], [CORREO].
+Escribe la guía en español, en texto plano con viñetas, máximo unas 900 palabras. Devuelve solo la guía.
+
+${docs}`;
+  try{const r=await sample(prompt,{modelTier:'complex',onText:({text})=>{$('#pe-guide').value=text}});$('#pe-guide').value=r.text;$('#pe-st').textContent='Guía creada. Revísala, ajústala y guárdala.';if(!$('#pe-name').value)$('#pe-name').value='Mi estilo'}
+  catch(e){$('#pe-st').textContent=errMsg(e)}
+  b.disabled=false;
+};
+
+/* ---------- step 2: draft + review ---------- */
+const FORMATO=`FORMATO DE SALIDA (marcado ligero que la app convierte a Word):
+- Una línea = un párrafo. Una línea vacía = un párrafo vacío de separación.
+- "# Texto" = título centrado en negritas; "## Texto" = subtítulo en negritas.
+- ">> Texto" = párrafo alineado a la derecha (rubro de la contestación).
+- "> Texto" = bloque citado con sangría (citas del oficio).
+- "- Texto" = viñeta.
+- Tablas con barras: "| Col 1 | Col 2 |", primera fila de encabezados, sin fila separadora.
+- **negrita**, *cursiva*, ***negrita cursiva***. Nada de otro Markdown.
+- Datos faltantes o por confirmar entre corchetes, p. ej. [COSTOS: confirmar] o [FECHA: verificar].
+Devuelve solo el documento, sin comentarios antes ni después.`;
+const REGLAS=`REGLAS ESTRICTAS:
+- No inventes números de artículos, tesis, jurisprudencias ni tarifas. Cita una tesis solo si conoces con certeza su registro y rubro; si no, escribe [TESIS: verificar en SJF].
+- Costos y plazos siempre como referencia sujeta a verificación. Si las indicaciones no dan honorarios, usa [COSTOS: confirmar].
+- Toda búsqueda o antecedente registral que menciones es orientativo.
+- Usa exactamente los datos del oficio (expediente, folio, signo, titular, clases, fechas) en todo el documento; no mezcles datos de otros casos.`;
+function guiaActual(mod='oficios'){
+  const sel=$((MODS[mod]||MODS.oficios).sel),p=allProfiles(mod).find(x=>x.id===sel.value)||BASE;
+  if(p.fijo)return p.guia+'\n\n'+despachoTxt();
+  return despachoTxt()+`\n\nGUÍA PRINCIPAL DEL USUARIO ("${p.nombre}"): manda en estructura, fórmulas, tono, trato y formato.
+${p.guia}
+
+GUÍA DE RESPALDO (AVA): úsala SOLO para secciones o tipos de documento que la guía principal no cubra (por ejemplo, si la principal solo trae reportes, usa esta para la contestación). Si hay conflicto, prevalece la guía principal. No copies de aquí datos del despacho (apoderado, domicilio, correo) si la guía principal trae los suyos.
+${EJEMPLO}`;
+}
+function datos(){const d={...(S.data||{})};FIELDS.forEach(k=>d[k]=$('#f-'+k).value);return d}
+function promptDraft(kind){
+  const lang=kind==='contestacion'?'es':radio('lang'),d=datos(),omp=d.origen==='OMPI';
+  const tarea=kind==='reporte'
+   ?`TAREA: Redacta el REPORTE DE OFICIO: un correo al cliente o corresponsal que informa el oficio, explica y analiza cada objeción, indica la viabilidad de superarla (alta, media o baja) con su razón, propone la estrategia (argumentos, limitación de productos o servicios, carta de consentimiento, coexistencia, caducidad o nulidad de la anterioridad, según aplique), señala costos, el plazo y los documentos o la información que se necesitan del cliente. Escríbelo en ${lang==='en'?'INGLÉS':'ESPAÑOL'}.
+Después del correo, agrega una línea vacía y la sección "## NOTAS INTERNAS (no enviar al cliente)" en español, con: origen (${d.origen}), datos del oficio, cálculo del plazo (sujeto a verificación), viabilidad por objeción, riesgos y pendientes.`
+   :`TAREA: Redacta la CONTESTACIÓN completa al oficio, en español, dirigida al IMPI: rubro, destinatario, proemio, oportunidad, transcripción del oficio, argumentos de hecho y de derecho por cada objeción (en capítulos), y petitorios, con firma. Atiende TODAS las objeciones. Usa marcadores para los datos del apoderado que no se indiquen.`;
+  return`Eres un abogado senior especialista en propiedad intelectual en México, de un despacho que representa al solicitante.
+${tarea}
+${omp?'ORIGEN: designación de México en un registro internacional (Protocolo de Madrid, vía OMPI). Aplica sus reglas: notificación conforme al Protocolo de Madrid, división por clases, destinatario habitual un corresponsal extranjero.':'ORIGEN: solicitud nacional ante el IMPI.'}
+${imgNote()} Úsalas para citas textuales exactas.
+
+DATOS DEL OFICIO (revisados por el abogado):
+${JSON.stringify(d,null,1)}
+
+PLAZOS: ${plazoTexto()}
+
+INDICACIONES DEL ABOGADO: ${$('#indic').value.trim()||'(ninguna)'}
+
+GUÍA DE ESTILO DEL USUARIO (síguela en estructura, fórmulas, tono y formato; las reglas técnicas y estrictas prevalecen):
+${guiaActual()}
+
+${KB}
+
+${REGLAS}
+
+${FORMATO}`;
+}
+function promptReview(kind,draft){
+  return`Eres un REVISOR INDEPENDIENTE, abogado senior de marcas en México. No participaste en la redacción. Tienes solo el oficio (imágenes adjuntas; ${imgNote()}) y el entregable: ${kind==='reporte'?'un reporte de oficio (correo al cliente) con notas internas':'una contestación de oficio al IMPI'}.
+Fecha de notificación indicada por el usuario: ${$('#f-fecha_notificacion').value||'no indicada'}. Regla de plazo: dos meses desde la notificación, prórroga de dos meses adicionales; sujeto a verificación por días inhábiles.
+Verifica y corrige: datos del expediente, folio, signo, titular, clases y fechas contra el oficio; cálculo del plazo; que cada objeción del oficio esté atendida; que los artículos y criterios citados existan y sean aplicables (si dudas de uno, no lo borres: márcalo [VERIFICAR: motivo]); residuos de otros casos; nombre correcto de la ley ("Ley Federal de Protección a la Propiedad Industrial"); productos vs servicios según la clase; petitorios numerados sin saltos; trato consistente; erratas; que no haya tarifas, tesis o artículos inventados; que respete el formato de marcado.
+${FORMATO.replace('Devuelve solo el documento, sin comentarios antes ni después.','')}
+Responde EXACTAMENTE con esta estructura:
+<<<DOCUMENTO>>>
+(el documento completo ya corregido, con el mismo marcado)
+<<<OBSERVACIONES>>>
+- [CORREGIDO] qué cambiaste y por qué
+- [VERIFICAR] lo que no pudiste confirmar
+(máximo 12 observaciones)
+
+ENTREGABLE A REVISAR:
+${draft}`;
+}
+const LABEL={reporte:'Reporte',contestacion:'Contestación'};
+$('#stop').onclick=()=>ctl?.abort();
+$('#redactar').onclick=async()=>{
+  if(!sample)return;
+  const kind=radio('kind');
+  if(kind!=='contestacion'&&!radio('lang')){$('#st2').textContent='Elige el idioma del reporte en el paso 1.';$('#lang').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const kinds=kind==='ambos'?['reporte','contestacion']:[kind];
+  const b=$('#redactar');b.disabled=true;$('#stop').hidden=false;$('#c3').hidden=false;$('#obsbox').hidden=true;
+  S.docs={};S.obs={};S.kinds=kinds;renderDocTabs(kinds);
+  const imgs=await imagesForClaude();
+  try{
+    for(const k of kinds){
+      S.cur=k;renderDocTabs(kinds);
+      ctl=new AbortController();$('#st2').textContent=`Redactando ${LABEL[k].toLowerCase()}… el primer texto puede tardar un minuto.`;setPaper('Pensando…',true);
+      const r=await sample(promptDraft(k),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>setPaper(text)});
+      S.docs[k]=r.text;
+      if($('#rev').checked){
+        ctl=new AbortController();$('#st2').textContent=`Revisión independiente de ${LABEL[k].toLowerCase()}…`;
+        let raw='';
+        try{
+          const rv=await sample(promptReview(k,r.text),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>{raw=text;$('#st3').textContent=`Revisando… ${text.length.toLocaleString('es-MX')} caracteres`}});
+          raw=rv.text;
+          const m=/<<<DOCUMENTO>>>\s*([\s\S]*?)\s*<<<OBSERVACIONES>>>\s*([\s\S]*)$/.exec(raw);
+          if(m&&m[1].length>r.text.length*.6&&!rv.truncated){S.docs[k]=m[1].trim();S.obs[k]=m[2].split('\n').map(s=>s.replace(/^\s*-\s*/,'').trim()).filter(Boolean)}
+          else S.obs[k]=['[VERIFICAR] La revisión no devolvió un documento completo; se muestra el borrador sin revisar.'];
+        }catch(e){if(e.code==='cancelled')throw e;S.obs[k]=['[VERIFICAR] La revisión independiente falló ('+errMsg(e)+'); se muestra el borrador sin revisar.']}
+        $('#st3').textContent='';
+      }
+      showDoc(k);
+    }
+    $('#st2').textContent='Listo.';
+  }catch(e){$('#st2').textContent=errMsg(e);if(e.text&&S.cur&&!S.docs[S.cur])S.docs[S.cur]=e.text;if(S.docs[S.cur])showDoc(S.cur)}
+  b.disabled=false;$('#stop').hidden=true;
+};
+function renderDocTabs(kinds){
+  $('#doctabs').innerHTML=kinds.length>1?kinds.map(k=>`<button class="btn${k===S.cur?' p':''}" data-k="${k}">${LABEL[k]}</button>`).join(''):'';
+}
+$('#doctabs').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k&&S.docs[k]){showDoc(k)}};
+function showDoc(k){
+  S.cur=k;renderDocTabs(S.kinds||[k]);
+  $('#editor').hidden=true;$('#paper').hidden=false;$('#edit').textContent='Editar texto';
+  setPaper(S.docs[k]||'');
+  const o=S.obs[k]||[];$('#obsbox').hidden=!o.length;
+  $('#obs').innerHTML=o.map(s=>{const v=/^\[VERIFICAR\]/i.test(s),c=/^\[CORREGIDO\]/i.test(s);return`<li>${v||c?`<span class="tag${v?' v':''}">${v?'Verificar':'Corregido'}</span>`:''}${esc(s.replace(/^\[(VERIFICAR|CORREGIDO)\]\s*/i,''))}</li>`}).join('');
+}
+
+/* ---------- light markup: parse, preview, docx ---------- */
+function blocks(txt){
+  const out=[];let tbl=null;
+  for(const raw of String(txt).replace(/\r/g,'').split('\n')){
+    const l=raw.trimEnd();
+    if(/^\s*\|.*\|\s*$/.test(l)){
+      const cells=l.trim().slice(1,-1).split('|').map(c=>c.trim());
+      if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;
+      (tbl||(out.push(tbl={t:'table',rows:[]}),tbl)).rows.push(cells);continue;
+    }
+    tbl=null;
+    let m;
+    if(!l.trim())out.push({t:'blank'});
+    else if(m=/^#\s+(.*)/.exec(l))out.push({t:'h1',x:m[1]});
+    else if(m=/^#{2,}\s+(.*)/.exec(l))out.push({t:'h2',x:m[1]});
+    else if(m=/^>>\s?(.*)/.exec(l))out.push({t:'right',x:m[1]});
+    else if(m=/^>\s?(.*)/.exec(l))out.push({t:'quote',x:m[1]});
+    else if(m=/^\s*[-•]\s+(.*)/.exec(l))out.push({t:'li',x:m[1]});
+    else out.push({t:'p',x:l});
+  }
+  return out;
+}
+function runs(s){
+  const out=[];
+  for(const part of String(s).split(/(\*\*\*[^*]+?\*\*\*|\*\*[^*]+?\*\*|\*[^*\s][^*]*?\*)/)){
+    if(!part)continue;let b=false,i=false,t=part;
+    if(/^\*\*\*[\s\S]+\*\*\*$/.test(t)){b=i=true;t=t.slice(3,-3)}else if(/^\*\*[\s\S]+\*\*$/.test(t)){b=true;t=t.slice(2,-2)}else if(/^\*[\s\S]+\*$/.test(t)&&t.length>2){i=true;t=t.slice(1,-1)}
+    for(const q of t.split(/(\[[^\[\]]{1,160}\])/))if(q)out.push({t:q,b,i,hl:/^\[[\s\S]*\]$/.test(q)});
+  }
+  return out;
+}
+const htmlRuns=s=>runs(s).map(r=>{let h=esc(r.t);if(r.b)h=`<b>${h}</b>`;if(r.i)h=`<i>${h}</i>`;return r.hl?`<mark>${h}</mark>`:h}).join('');
+function setPaper(txt,thinking,p=$('#paper')){
+p.classList.toggle('think',!!thinking);
+  if(thinking){p.textContent=txt;return}
+  p.innerHTML=blocks(txt).map(b=>b.t==='blank'?'<p></p>':b.t==='table'?`<table>${b.rows.map((r,i)=>`<tr>${r.map(c=>`<td>${i?htmlRuns(c):`<b>${htmlRuns(c)}</b>`}</td>`).join('')}</tr>`).join('')}</table>`:`<p class="${{h1:'c',right:'r',quote:'q',li:'li'}[b.t]||''}">${b.t==='li'?'• ':''}${b.t.startsWith('h')?`<b>${htmlRuns(b.x)}</b>`:htmlRuns(b.x)}</p>`).join('');
+}
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function wRuns(s,forceB,font){
+  return runs(s).map(r=>`<w:r><w:rPr><w:rFonts w:ascii="${xe(font)}" w:hAnsi="${xe(font)}" w:cs="${xe(font)}"/>${r.b||forceB?'<w:b/>':''}${r.i?'<w:i/>':''}${r.hl?'<w:highlight w:val="yellow"/>':''}<w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`).join('');
+}
+const SP='<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>';
+function wP(x,{jc='both',ind='',b=false,font}){return`<w:p><w:pPr>${SP}${ind}<w:jc w:val="${jc}"/></w:pPr>${wRuns(x,b,font)}</w:p>`}
+function docXml(txt,font){
+  const body=blocks(txt).map(bk=>{
+    switch(bk.t){
+      case'blank':return`<w:p><w:pPr>${SP}<w:jc w:val="both"/></w:pPr></w:p>`;
+      case'h1':return wP(bk.x,{jc:'center',b:true,font});
+      case'h2':return wP(bk.x,{b:true,font});
+      case'right':return wP(bk.x,{jc:'right',font});
+      case'quote':return wP(bk.x,{ind:'<w:ind w:left="851" w:right="851"/>',font});
+      case'li':return wP('•  '+bk.x,{ind:'<w:ind w:left="709" w:hanging="284"/>',font});
+      case'table':{
+        const n=Math.max(...bk.rows.map(r=>r.length)),w=Math.floor(9360/n);
+        const bd=['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`).join('');
+        return`<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${w}"/>`.repeat(n)}</w:tblGrid>${bk.rows.map((r,i)=>`<w:tr>${Array.from({length:n},(_,j)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${wP(r[j]||'',{b:i===0,font})}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p><w:pPr>${SP}<w:jc w:val="both"/></w:pPr></w:p>`;
+      }
+      default:return wP(bk.x,{font});
+    }
+  }).join('');
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+async function buildDocx(txt,font){
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${xe(font)}" w:hAnsi="${xe(font)}" w:cs="${xe(font)}" w:eastAsia="${xe(font)}"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="es-MX"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${SP}<w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr>${SP}<w:jc w:val="both"/></w:pPr></w:style></w:styles>`);
+  z.file('word/document.xml',docXml(txt,font));
+  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+window.__buildDocx=buildDocx;
+
+/* ---------- step 3 actions ---------- */
+function curText(){if(!$('#editor').hidden&&S.cur){S.docs[S.cur]=$('#editor').value}return S.docs[S.cur]||''}
+$('#edit').onclick=()=>{
+  const ed=$('#editor');
+  if(ed.hidden){ed.value=S.docs[S.cur]||'';ed.hidden=false;$('#paper').hidden=true;$('#edit').textContent='Ver documento'}
+  else{S.docs[S.cur]=ed.value;ed.hidden=true;$('#paper').hidden=false;setPaper(ed.value);$('#edit').textContent='Editar texto'}
+};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(curText().replace(/\*\*\*|\*\*/g,''));$('#st3').textContent='Copiado.'}catch{$('#st3').textContent='No se pudo copiar; usa Editar texto y copia desde ahí.'}};
+$('#word').onclick=async()=>{
+  const t=curText();if(!t.trim())return;
+  if(!window.JSZip){$('#st3').textContent='No cargó el generador de Word. Recarga la página.';return}
+  if(!downloads){$('#st3').textContent='Esta vista no permite descargas; abre la página en claude.ai desde el navegador.';return}
+  const d=datos();
+  await saveWord(t,`${LABEL[S.cur]} oficio ${(d.folio||d.expediente||'').replace(/[^\w.-]+/g,' ').trim()} ${d.signo||''}`,$('#st3'));
+};
+async function saveWord(t,base,st){
+  if(!window.JSZip){st.textContent='No cargó el generador de Word. Recarga la página.';return}
+  if(!downloads){st.textContent='Esta vista no permite descargas; abre la página en claude.ai desde el navegador.';return}
+  const name=base.replace(/[^\p{L}\p{N} .-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,120)+'.docx';
+  try{const blob=await buildDocx(t,$('#font').value);await downloads.save({filename:name,data:blob});st.textContent='Word descargado.';bumpWork(base)}
+  catch(e){st.textContent=e?.code==='declined'?'Descarga cancelada.':'No se pudo descargar ('+(e?.code||'error')+').'}
+}
+/* ---------- search module (búsqueda de viabilidad) ---------- */
+const B=Object.assign({sig:{},clases:'',crit:'',viena:'',res:[],fichas:{},report:'',obs:[]},ls.get('busq',{}));
+B.logo=null;B.resImgs=[];
+const bSave=()=>{const{logo,resImgs,...keep}=B;ls.set('busq',keep)};
+const bLang=()=>document.querySelector('input[name=blang]:checked')?.value;
+async function pdfBlobs(f,max){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
+  for(let i=1;i<=Math.min(pdf.numPages,max);i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1600/v0.width});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:c,viewport:vp}).promise;out.push(await toBlob(cv))}
+  return out;
+}
+async function anyBlobs(files,max){const out=[];for(const f of files){if(out.length>=max)break;try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))out.push(...await pdfBlobs(f,max-out.length));else out.push(f)}catch{}}return out.slice(0,max)}
+const sigTxt=()=>{const g=B.sig;return`Signo: "${g.signo||''}" (${g.tipo||'nominativa'})${B.logo?' — se adjunta la imagen del diseño como primera imagen':''}. Productos/servicios: ${g.prod||''}. Cliente: ${g.cliente||'(no indicado)'}.`};
+function bRestore(){
+  const g=B.sig;$('#b-signo').value=g.signo||'';$('#b-tipo').value=g.tipo||'nominativa';$('#b-prod').value=g.prod||'';$('#b-cliente').value=g.cliente||'';
+  if(g.lang){const r=document.querySelector(`input[name=blang][value=${g.lang}]`);if(r)r.checked=true}
+  $('#b-clases').value=B.clases;$('#b-crit').value=B.crit;$('#b-viena').value=B.viena;
+  $('#b-c1').hidden=!B.crit;$('#b-c2').hidden=!B.crit;tipoChange();
+  if(B.res.length){renderRes();}
+  if(Object.keys(B.fichas).length){renderFichas()}
+  if(B.report){$('#b-c4').hidden=false;setPaper(B.report,false,$('#b-paper'));bObs()}
+}
+function bRead(){B.sig={signo:$('#b-signo').value.trim(),tipo:$('#b-tipo').value,prod:$('#b-prod').value.trim(),cliente:$('#b-cliente').value.trim(),lang:bLang()};B.clases=$('#b-clases').value;B.crit=$('#b-crit').value;B.viena=$('#b-viena').value;bSave()}
+function tipoChange(){const t=$('#b-tipo').value,fig=t!=='nominativa';$('#b-logowrap').hidden=!fig;$('#b-vienawrap').hidden=!fig}
+$('#b-tipo').onchange=tipoChange;
+['b-signo','b-prod','b-cliente','b-clases','b-crit','b-viena'].forEach(id=>$('#'+id).addEventListener('change',bRead));
+$('#b-lang').addEventListener('change',bRead);
+$('#b-logo').onchange=e=>{const f=e.target.files[0];if(f){B.logo=f;$('#b-logothumb').innerHTML=`<figure><img alt="Diseño" src="${URL.createObjectURL(f)}"></figure>`}e.target.value=''};
+$('#b-copycrit').onclick=async()=>{try{await navigator.clipboard.writeText($('#b-crit').value);$('#b-st1').textContent='Criterios copiados.'}catch{$('#b-st1').textContent='Selecciona y copia el texto de los criterios.'}};
+
+$('#b-go1').onclick=async()=>{
+  if(!sample)return;bRead();const g=B.sig;
+  if(!g.signo&&!B.logo){$('#b-st1').textContent='Escribe la denominación o sube el diseño.';return}
+  if(!g.prod){$('#b-st1').textContent='Describe los productos o servicios.';return}
+  const fig=g.tipo!=='nominativa';
+  const b=$('#b-go1');b.disabled=true;$('#b-st1').textContent='Analizando el signo…';
+  const prompt=`Eres un abogado senior de marcas en México. Vas a preparar una búsqueda de viabilidad (orientativa) de un signo ante el IMPI.
+${sigTxt()}
+1) Propón la(s) clase(s) de la Clasificación de Niza donde debe solicitarse y las clases relacionadas que conviene revisar por similitud de productos/servicios.
+2) Propón criterios de búsqueda concretos para escribir en la búsqueda fonética y por denominación de Marcanet: idéntico, variantes fonéticas y ortográficas, raíces y partes del signo, prefijos y sufijos, traducciones o equivalentes conceptuales, y errores comunes. Cada criterio en una cadena lista para teclear.
+${fig?'3) Como el signo tiene diseño, propón códigos de la Clasificación de Viena (categoría.división.sección) para la búsqueda figurativa, describiendo cada uno. Si no estás seguro de un código, dilo en la descripción.':''}
+4) Señala riesgos intrínsecos (descriptividad, genericidad, engaño, signos oficiales, nombres de personas) si los ves.
+Responde SOLO con JSON:
+{"clases":[{"clase":"25","motivo":""}],"clases_relacionadas":[{"clase":"","motivo":""}],"criterios":[{"busqueda":"","tipo":"idéntica|fonética|raíz|prefijo/sufijo|traducción|ortográfica","por_que":""}],"viena":[{"codigo":"","descripcion":""}],"riesgos_intrinsecos":[""]}`;
+  try{
+    const r=await sample.json(prompt,{images:B.logo?[B.logo]:undefined,modelTier:'default'});
+    const cl=[...(r.clases||[]).map(c=>`Clase ${c.clase}: ${c.motivo}`),...(r.clases_relacionadas||[]).filter(c=>c.clase).map(c=>`Relacionada · clase ${c.clase}: ${c.motivo}`)];
+    $('#b-clases').value=cl.join('\n');
+    $('#b-crit').value=(r.criterios||[]).map(c=>`${c.busqueda}  (${c.tipo}${c.por_que?': '+c.por_que:''})`).join('\n');
+    $('#b-viena').value=(r.viena||[]).filter(v=>v.codigo).map(v=>`${v.codigo}  ${v.descripcion}`).join('\n');
+    B.intrinsecos=(r.riesgos_intrinsecos||[]).filter(Boolean);
+    bRead();$('#b-c1').hidden=false;$('#b-c2').hidden=false;
+    $('#b-st1').textContent=(B.intrinsecos.length?'Ojo, riesgos del propio signo: '+B.intrinsecos.join(' · ')+' ':'')+'Ajusta lo que quieras y busca en Marcanet.';
+  }catch(e){$('#b-st1').textContent=errMsg(e)}
+  b.disabled=false;
+};
+
+$('#b-res').onchange=async e=>{$('#b-resst').textContent='Preparando…';B.resImgs=[...B.resImgs,...await anyBlobs([...e.target.files],maxImgs)].slice(0,maxImgs);$('#b-resst').textContent=`${B.resImgs.length} página(s) de resultados listas.`;e.target.value=''};
+$('#b-go2').onclick=async()=>{
+  if(!sample)return;bRead();const txt=$('#b-restext').value.trim();
+  const G=$('#b-gclase').value.trim().replace(/^clase\s*/i,'');
+  if(!G){$('#b-st2').textContent='Indica a qué clase corresponden estos resultados.';$('#b-gclase').focus();return}
+  if(!B.resImgs.length&&!txt){$('#b-st2').textContent='Sube los resultados o pega su texto.';return}
+  const b=$('#b-go2');b.disabled=true;$('#b-st2').textContent='Clasificando resultados… puede tardar un minuto.';
+  const prompt=`Eres un abogado senior de marcas en México. ${B.resImgs.length?'Las imágenes son páginas de resultados de búsqueda en Marcanet (IMPI) u otra base.':''}${txt?' Abajo va el texto de los resultados.':''}
+${sigTxt()}
+Clases objetivo y relacionadas:\n${B.clases}
+ESTOS RESULTADOS CORRESPONDEN A LA BÚSQUEDA EN LA CLASE ${G}. Evalúa el riesgo frente a los productos o servicios del cliente en esa clase; un antecedente de otra clase puede ser riesgo por similitud de productos.
+Clasifica CADA antecedente que aparezca según el riesgo de que el IMPI lo cite como anterioridad (semejanza en grado de confusión + productos/servicios iguales o similares): "alto", "medio" o "bajo". Considera clase, semejanza fonética, gráfica y conceptual, y estatus (un registro cancelado, caducado o una solicitud abandonada es riesgo bajo; si no se ve el estatus, dilo). No inventes datos que no se vean.
+Responde SOLO con JSON: {"resultados":[{"signo":"","expediente":"","registro":"","clase":"","titular":"","estatus":"","riesgo":"alto|medio|bajo","motivo":"breve"}],"nota":""}
+Máximo 80 resultados; si hay más, incluye todos los de riesgo alto y medio y menciona en "nota" cuántos de riesgo bajo omitiste.${txt?'\n\nRESULTADOS:\n'+txt.slice(0,60000):''}`;
+  try{
+    const r=await sample.json(prompt,{images:B.resImgs.length?B.resImgs:undefined,modelTier:'complex'});
+    const rank={alto:0,medio:1,bajo:2};
+    const nuevos=(r.resultados||[]).filter(x=>x&&(x.signo||x.expediente||x.registro)).map((x,i)=>({...x,grupo:G,id:'r'+i+'-'+Date.now(),pedir:x.riesgo!=='bajo'})).sort((a,b)=>(rank[a.riesgo]??3)-(rank[b.riesgo]??3));
+    const prev=B.res.filter(x=>x.grupo===G).length;
+    B.res=[...B.res.filter(x=>x.grupo!==G),...nuevos];
+    B.resImgs=[];$('#b-restext').value='';$('#b-resst').textContent='';$('#b-gclase').value='';
+    bSave();renderRes();$('#b-st2').textContent=`Clase ${G}: ${nuevos.length} antecedentes${prev?' (reemplazan los que habías subido para esa clase)':''}. `+(r.nota?String(r.nota)+' ':'')+'Puedes subir los resultados de otra clase.';
+  }catch(e){$('#b-st2').textContent=errMsg(e)}
+  b.disabled=false;
+};
+const grupos=()=>[...new Set(B.res.map(x=>x.grupo||''))];
+const gName=g=>g?'Clase '+g:'Sin clase indicada';
+function renderRes(){
+  $('#b-gchips').innerHTML=grupos().map(g=>{const n=B.res.filter(x=>(x.grupo||'')===g).length;return`<span class="btn" style="cursor:default">${esc(gName(g))} · ${n} resultado${n===1?'':'s'} <button class="btn" data-delg="${esc(g)}" aria-label="Quitar resultados de ${esc(gName(g))}" style="min-height:30px;padding:2px 10px;margin-left:6px">Quitar</button></span>`}).join('');
+  $('#b-tabla').innerHTML=!B.res.length?'':grupos().map(g=>{
+   const rows=B.res.filter(x=>(x.grupo||'')===g),n={alto:0,medio:0,bajo:0};rows.forEach(x=>n[x.riesgo]=(n[x.riesgo]||0)+1);
+   return`<h3 style="font-size:17px;margin:18px 0 0">${esc(gName(g))}</h3><p class="st" style="margin:2px 0 0">${rows.length} antecedentes: ${n.alto} de riesgo alto, ${n.medio} medio, ${n.bajo} bajo.</p>
+  <table class="sug stack"><thead><tr><th>Pedir ficha</th><th>Signo</th><th>Exp. / Reg.</th><th>Clase</th><th>Titular</th><th>Riesgo</th><th>Motivo</th></tr></thead><tbody>${rows.map(x=>[x,B.res.indexOf(x)]).map(([x,i])=>`<tr><td><input type="checkbox" data-p="${i}" ${x.pedir?'checked':''} aria-label="Pedir ficha"></td><td><b>${esc(x.signo)}</b></td><td>${esc(x.expediente)}${x.registro?' / '+esc(x.registro):''}</td><td>${esc(x.clase)}</td><td>${esc(x.titular)}</td><td><select data-r="${i}" style="min-height:36px;padding:4px">${['alto','medio','bajo'].map(v=>`<option ${v===x.riesgo?'selected':''}>${v}</option>`).join('')}</select></td><td>${esc(x.motivo)}</td></tr>`).join('')}</tbody></table>`}).join('')+'<div class="row"><button class="btn p" id="b-go3">Pedir fichas de los marcados</button></div>';
+}
+$('#b-gchips').onclick=e=>{const b=e.target.closest('[data-delg]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Quitar?';return}
+  const g=b.dataset.delg;for(const x of B.res)if((x.grupo||'')===g)delete B.fichas[x.id];B.res=B.res.filter(x=>(x.grupo||'')!==g);bSave();renderRes();if(!$('#b-c3').hidden)renderFichas()};
+$('#b-tabla').onchange=e=>{const t=e.target;if(t.dataset.p)B.res[+t.dataset.p].pedir=t.checked;if(t.dataset.r){B.res[+t.dataset.r].riesgo=t.value}bSave()};
+$('#b-tabla').onclick=e=>{if(e.target.id!=='b-go3')return;
+  const sel=B.res.filter(x=>x.pedir);if(!sel.length){$('#b-st2').textContent='Marca al menos un antecedente, o pasa directo al informe si no hay riesgos.'}
+  const keep={};for(const x of sel)keep[x.id]=B.fichas[x.id]||{titular:x.titular,clase:x.clase,estatus:x.estatus};
+  B.fichas=keep;bSave();renderFichas();$('#b-c3').scrollIntoView({behavior:'smooth'});
+};
+const FF=[['titular','Titular','text'],['clase','Clase','text'],['fecha_presentacion','Fecha de presentación','text'],['fecha_registro','Fecha de registro / otorgamiento','text'],['vigencia','Vigente hasta','text'],['estatus','Estatus','text'],['dou','Declaración de uso','sel'],['renovacion','Renovación','sel'],['productos','Productos o servicios','area'],['notas','Notas (uso real, relación con el cliente, etc.)','area']];
+const SELS={dou:['Desconocido','Presentada','No presentada','Aún no le corresponde','No aplica'],renovacion:['Desconocido','Renovada','No renovada','Aún no le corresponde']};
+function renderFichas(){
+  $('#b-c3').hidden=false;
+  const items=grupos().flatMap(g=>B.res.filter(x=>(x.grupo||'')===g&&B.fichas[x.id]));
+  let lastG=null;
+  $('#b-fichas').innerHTML=items.length?items.map(x=>{const f=B.fichas[x.id],g=x.grupo||'',hd=g!==lastG?`<h3 style="font-size:17px;margin:16px 0 0">${esc(gName(g))}</h3>`:'';lastG=g;return`${hd}<div class="imp" data-id="${esc(x.id)}"><h3 style="font-size:16px;margin:0 0 6px">${esc(x.signo)} · ${esc(x.registro||x.expediente)} <span class="tag${x.riesgo==='bajo'?'':' v'}">riesgo ${esc(x.riesgo)}</span></h3>
+   <div class="row" style="margin:0 0 10px"><label class="btn" for="fi-${esc(x.id)}" style="margin:0">Subir captura o PDF de la ficha</label><input type="file" id="fi-${esc(x.id)}" data-up="${esc(x.id)}" accept="application/pdf,image/*" multiple hidden><span class="st" data-st="${esc(x.id)}"></span></div>
+   <div class="grid">${FF.map(([k,l,t])=>`<div class="${t==='area'?'full':''}"><label>${l}</label>${t==='sel'?`<select data-f="${k}">${SELS[k].map(o=>`<option ${o===f[k]?'selected':''}>${o}</option>`).join('')}</select>`:t==='area'?`<textarea data-f="${k}" style="min-height:60px">${esc(f[k])}</textarea>`:`<input type="text" data-f="${k}" value="${esc(f[k])}">`}</div>`).join('')}
+   <div class="full"><div class="chips"><label><input type="checkbox" data-f="mismo_titular" ${f.mismo_titular?'checked':''}> Es del mismo titular que el cliente o de una empresa relacionada</label></div></div></div></div>`}).join(''):'<p class="st">Sin antecedentes por revisar. Puedes preparar el informe.</p>';
+}
+$('#b-fichas').addEventListener('input',e=>{const box=e.target.closest('[data-id]'),k=e.target.dataset.f;if(!box||!k)return;B.fichas[box.dataset.id][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;bSave()});
+$('#b-fichas').addEventListener('change',async e=>{
+  const id=e.target.dataset.up;if(!id)return;const st=document.querySelector(`[data-st="${CSS.escape(id)}"]`);
+  if(!sample){st.textContent='Abre la página en claude.ai.';return}
+  const imgs=await anyBlobs([...e.target.files],4);e.target.value='';if(!imgs.length){st.textContent='No se pudo leer el archivo.';return}
+  st.textContent='Leyendo la ficha…';const x=B.res.find(r=>r.id===id);
+  try{
+    const r=await sample.json(`Eres abogado de marcas en México. Las imágenes son la ficha de un expediente en Marcanet (IMPI) del signo "${x.signo}" ${x.registro||x.expediente}. Extrae solo lo que conste, sin inferir. Fechas como aparecen. Para "dou" y "renovacion" usa exactamente una de estas opciones: dou: ${SELS.dou.join(' | ')}; renovacion: ${SELS.renovacion.join(' | ')} (usa "Desconocido" si la ficha no lo muestra).
+Responde SOLO con JSON: {"titular":"","clase":"","fecha_presentacion":"","fecha_registro":"","vigencia":"","estatus":"","dou":"","renovacion":"","productos":""}`,{images:imgs,modelTier:'default'});
+    const f=B.fichas[id];for(const k of Object.keys(r||{}))if(r[k]&&FF.some(([q])=>q===k))f[k]=String(r[k]);
+    bSave();renderFichas();document.querySelector(`[data-st="${CSS.escape(id)}"]`).textContent='Datos leídos de la ficha: revísalos.';
+  }catch(err){st.textContent=errMsg(err)}
+});
+const KB_B=`CONOCIMIENTO TÉCNICO PARA BÚSQUEDAS (México; todo sujeto a verificación en la LFPPI vigente; no cites números de artículo que no conozcas con certeza):
+- Obstáculo relativo: signo idéntico o semejante en grado de confusión, registrado o en trámite por un tercero, para productos o servicios iguales o similares (art. 173 fr. XVIII LFPPI según la práctica del despacho). Requisitos acumulativos.
+- Las solicitudes anteriores en trámite también son obstáculo; las abandonadas, negadas, caducadas o canceladas no.
+- Vigencia del registro: diez años, renovables; la renovación puede pedirse dentro de los seis meses anteriores o posteriores al vencimiento (periodo de gracia). Un registro vencido en periodo de gracia sigue siendo obstáculo hasta que termine ese periodo.
+- Declaración de uso: los registros otorgados bajo el régimen actual deben declarar el uso dentro de los tres meses posteriores al tercer aniversario del otorgamiento; si no se presenta, el registro se cancela/caduca sin más trámite. Verifica con la fecha de otorgamiento.
+- Caducidad por falta de uso: procede si la marca no se ha usado durante tres años consecutivos; requiere investigación de uso y declaración administrativa.
+- Mismo titular o empresa relacionada: no es obstáculo real; puede requerir carta de consentimiento o constancia de relación.
+- Estrategias: limitar productos/servicios, modificar el signo o agregar elementos distintivos, carta de consentimiento o convenio de coexistencia, investigación de uso y caducidad, nulidad, presentar en clases sin conflicto.`;
+$('#b-go4').onclick=async()=>{
+  if(!sample)return;bRead();
+  if(!bLang()){$('#b-st4').textContent='Elige el idioma del informe en el paso 1.';return}
+  const fichas=B.res.filter(x=>B.fichas[x.id]).map(x=>({clase_revisada:x.grupo,...x,...B.fichas[x.id],grupo:undefined,id:undefined,pedir:undefined}));
+  const otros=B.res.filter(x=>!B.fichas[x.id]).map(x=>({clase_revisada:x.grupo,signo:x.signo,registro:x.registro||x.expediente,clase:x.clase,riesgo:x.riesgo,motivo:x.motivo}));
+  const hoy=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+  const b=$('#b-go4');b.disabled=true;$('#b-c4').hidden=false;setPaper('Pensando…',true,$('#b-paper'));$('#b-obsbox').hidden=true;B.obs=[];
+  $('#b-st4').textContent='Redactando el informe… el primer texto puede tardar un minuto.';
+  const prompt=`Eres un abogado senior de marcas en México. Redacta el INFORME DE BÚSQUEDA DE VIABILIDAD para el cliente, en ${bLang()==='en'?'INGLÉS':'ESPAÑOL'}. Fecha de hoy: ${hoy}.
+${sigTxt()}
+CLASES:\n${B.clases}
+CRITERIOS USADOS:\n${B.crit}
+${B.viena?'CÓDIGOS DE VIENA USADOS:\n'+B.viena:''}
+RIESGOS INTRÍNSECOS DETECTADOS: ${(B.intrinsecos||[]).join('; ')||'ninguno señalado'}
+ANTECEDENTES REVISADOS CON FICHA (datos confirmados por el abogado):
+${JSON.stringify(fichas,null,1)}
+OTROS RESULTADOS (sin ficha):
+${JSON.stringify(otros)}
+
+CLASES REVISADAS CON RESULTADOS: ${grupos().map(gName).join(', ')||'ninguna'}. Cada antecedente trae "clase_revisada": la búsqueda en la que apareció. Organiza la conclusión, los antecedentes, los otros resultados y la estrategia POR CLASE REVISADA, con un subtítulo por clase; si un mismo antecedente aparece en varias clases, analízalo una vez y remite a ese análisis.
+Estructura:
+1. Encabezado del asunto (signo, clase(s), cliente) en negrita-cursiva, saludo y propósito.
+2. "Conclusión": viabilidad ALTA, MEDIA o BAJA para cada clase revisada (tabla Clase | Viabilidad | Motivo principal).
+3. "Alcance y metodología": criterios fonéticos, por raíces y traducciones${B.viena?', búsqueda figurativa por códigos de Viena':''}, clases revisadas.
+4. "Antecedentes relevantes": una tabla por cada antecedente con ficha (Marca | Expediente / Registro | Clase | Titular | Productos o servicios | Vigencia | Declaración de uso | Renovación | Estatus | Riesgo) y debajo su análisis: semejanza fonética, gráfica y conceptual; identidad o similitud de productos; y VULNERABILIDAD (posible cancelación por falta de declaración de uso, vencimiento o periodo de gracia, posible caducidad por no uso, mismo titular). Calcula fechas con la fecha de hoy y marca [VERIFICAR] si falta un dato.
+5. "Otros resultados": resumen breve de los de riesgo bajo.
+6. Riesgos intrínsecos del signo, si los hay.
+7. "Estrategia recomendada": opciones concretas (limitar productos, modificar el signo, consentimiento o coexistencia, investigación de uso y caducidad, presentar en clases sin conflicto), con lo que se necesita del cliente.
+8. Costos como [COSTOS: confirmar] salvo que la guía de estilo indique rangos.
+9. Aviso final: la búsqueda es orientativa, refleja la información disponible a la fecha y no sustituye la búsqueda oficial ni garantiza el registro; el IMPI puede citar antecedentes no detectados.
+GUÍA DE ESTILO DEL USUARIO (aplica tono, trato, saludos y cierres):
+${guiaActual('busqueda')}
+
+${KB_B}
+
+${REGLAS}
+
+${FORMATO}`;
+  try{
+    ctl=new AbortController();
+    const r=await sample(prompt,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>setPaper(text,false,$('#b-paper'))});
+    B.report=r.text;
+    if($('#b-rev').checked){
+      $('#b-st4').textContent='Revisión independiente…';
+      try{
+        const rv=await sample(`Eres un REVISOR INDEPENDIENTE, abogado senior de marcas en México. No redactaste este informe de búsqueda. Fecha de hoy: ${hoy}.
+Compáralo contra los DATOS de abajo y corrige: signos, números, clases, titulares y fechas; cálculos de vigencia, periodo de gracia y declaración de uso; que cada antecedente con ficha esté analizado; que la viabilidad sea coherente con el análisis; que no haya artículos, tesis o tarifas inventados (marca [VERIFICAR: motivo] si dudas); que incluya el aviso de que es orientativa; redacción y erratas; formato de marcado.
+${FORMATO.replace('Devuelve solo el documento, sin comentarios antes ni después.','')}
+Responde EXACTAMENTE con:
+<<<DOCUMENTO>>>
+(informe completo corregido)
+<<<OBSERVACIONES>>>
+- [CORREGIDO] ...
+- [VERIFICAR] ...
+(máximo 10)
+
+DATOS:
+${sigTxt()}
+Clases: ${B.clases}
+Antecedentes con ficha: ${JSON.stringify(fichas)}
+
+INFORME:
+${r.text}`,{modelTier:'complex',cache:false,signal:ctl.signal});
+        const m=/<<<DOCUMENTO>>>\s*([\s\S]*?)\s*<<<OBSERVACIONES>>>\s*([\s\S]*)$/.exec(rv.text);
+        if(m&&m[1].length>r.text.length*.6&&!rv.truncated){B.report=m[1].trim();B.obs=m[2].split('\n').map(s=>s.replace(/^\s*-\s*/,'').trim()).filter(Boolean)}
+        else B.obs=['[VERIFICAR] La revisión no devolvió un informe completo; se muestra el borrador sin revisar.'];
+      }catch(e){if(e.code==='cancelled')throw e;B.obs=['[VERIFICAR] La revisión independiente falló; se muestra el borrador sin revisar.']}
+    }
+    bSave();setPaper(B.report,false,$('#b-paper'));bObs();$('#b-st4').textContent='Listo.';
+  }catch(e){$('#b-st4').textContent=errMsg(e);if(e.text){B.report=e.text;setPaper(B.report,false,$('#b-paper'))}}
+  b.disabled=false;
+};
+function bObs(){const o=B.obs||[];$('#b-obsbox').hidden=!o.length;$('#b-obs').innerHTML=o.map(s=>{const v=/^\[VERIFICAR\]/i.test(s),c=/^\[CORREGIDO\]/i.test(s);return`<li>${v||c?`<span class="tag${v?' v':''}">${v?'Verificar':'Corregido'}</span>`:''}${esc(s.replace(/^\[(VERIFICAR|CORREGIDO)\]\s*/i,''))}</li>`}).join('')}
+$('#b-word').onclick=()=>B.report&&saveWord(B.report,`Busqueda ${B.sig.signo||'signo'}`,$('#b-st5'));
+$('#b-copy').onclick=async()=>{try{await navigator.clipboard.writeText(B.report.replace(/\*\*\*|\*\*/g,''));$('#b-st5').textContent='Copiado.'}catch{$('#b-st5').textContent='No se pudo copiar.'}};
+$('#b-reset').onclick=e=>{if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='¿Borrar esta búsqueda?';return}
+  Object.assign(B,{sig:{},clases:'',crit:'',viena:'',res:[],fichas:{},report:'',obs:[],intrinsecos:[],logo:null,resImgs:[]});bSave();
+  ['b-c1','b-c2','b-c3','b-c4'].forEach(id=>$('#'+id).hidden=true);$('#b-tabla').innerHTML='';$('#b-gchips').innerHTML='';$('#b-fichas').innerHTML='';$('#b-restext').value='';$('#b-logothumb').innerHTML='';bRestore();e.target.dataset.sure='';e.target.textContent='Nueva búsqueda';show('busqueda');window.scrollTo(0,0)};
+bRestore();
+
+/* ---------- reference documents (IMPI classification) ---------- */
+S.refs=[];
+async function loadRefs(){
+  let list=null;
+  if(db&&uid){try{const snap=await withTimeout(db.collection('data/users/'+uid).get(),10000);list=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id})).filter(p=>p.tipo==='ref')}catch{list=null}}
+  S.refs=list||ls.get('refs',[]);renderRefs();
+}
+function renderRefs(){
+  $('#k-refs').innerHTML='<div class="prof"><div><b>Observaciones generales (ClasNiza, IMPI)</b><small>Precargadas tal como las publica el IMPI · se usan siempre</small></div></div>'+(S.refs.length?S.refs.map(r=>`<div class="prof"><div><b>${esc(r.nombre)}</b><small>${(r.texto||'').length.toLocaleString('es-MX')} caracteres · ${esc(r.fecha||'')}</small></div><button class="btn" data-delref="${esc(r.id)}">Eliminar</button></div>`).join(''):'<p class="st">Aún no has agregado la lista complementaria ni otros criterios del IMPI.</p>');
+  $('#k-refsel').innerHTML=S.refs.length?`<div class="chips" style="margin-top:12px">${S.refs.map(r=>`<label><input type="checkbox" data-useref="${esc(r.id)}" checked> Usar: ${esc(r.nombre)}</label>`).join('')}</div>`:'';
+}
+async function putRef(r){S.refs.push(r);if(storeMode==='db'){try{await db.collection('data/users/'+uid).doc(r.id).set(r)}catch{storeMode='local'}}if(storeMode!=='db')ls.set('refs',S.refs);renderRefs()}
+$('#k-refs').onclick=async e=>{const b=e.target.closest('[data-delref]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Eliminar';return}
+  const id=b.dataset.delref;S.refs=S.refs.filter(r=>r.id!==id);if(storeMode==='db'){try{await db.collection('data/users/'+uid).doc(id).delete()}catch{}}else ls.set('refs',S.refs);renderRefs()};
+$('#k-reffile').onchange=async e=>{
+  const st=$('#k-refst');st.textContent='Extrayendo texto…';
+  for(const f of e.target.files){try{const t=(await fileText(f)).trim();if(t)await putRef({tipo:'ref',id:'ref-'+Date.now()+Math.random().toString(36).slice(2,6),nombre:f.name,texto:t.slice(0,90000),fecha:new Date().toLocaleDateString('es-MX')})}catch{st.textContent=`No se pudo leer ${f.name}.`}}
+  st.textContent='Listo. Si un PDF es escaneado y no tenía texto, súbelo en Word.';e.target.value='';
+};
+setTimeout(loadRefs,0);
+(async()=>{for(let i=0;i<40&&!(db&&uid)&&storeMode!=='db';i++)await new Promise(r=>setTimeout(r,500));if(db&&uid)loadRefs()})();
+
+/* ---------- classification ---------- */
+let kctl=null,kTxt='';
+$('#k-stop').onclick=()=>kctl?.abort();
+$('#k-go').onclick=async()=>{
+  if(!sample)return;const desc=$('#k-desc').value.trim(),d0=$('#k-desc0').value.trim();
+  if(!desc&&!d0){$('#k-st').textContent='Describe el negocio o pega una descripción.';return}
+  const use=[...document.querySelectorAll('[data-useref]:checked')].map(c=>c.dataset.useref);
+  let refs=S.refs.filter(r=>use.includes(r.id)).map(r=>`=== ${r.nombre} ===\n${r.texto}`).join('\n\n');
+  if(refs.length>170000)refs=refs.slice(0,170000)+'\n[…recortado]';
+  const now=new Date(),ed=now.getFullYear()>=2027?'13.ª edición, versión 2027 (NCL 13-2027), vigente desde el 1 de enero de 2027':'13.ª edición, versión 2026 (NCL 13-2026), vigente desde el 1 de enero de 2026; la versión 2027 entra en vigor el 1 de enero de 2027';
+  const lang=document.querySelector('input[name=klang]:checked')?.value;
+  const prompt=`Eres un abogado mexicano especialista en clasificación de productos y servicios para marcas ante el IMPI. Redacta en ${lang==='en'?'INGLÉS (con la descripción para el IMPI en español)':'ESPAÑOL'}.
+MARCO: Clasificación Internacional de Niza, ${ed}. El IMPI examina con la Clasificación de Niza y su lista complementaria (consultable en ClasNiza); exige términos claros y precisos, rechaza términos vagos, la fórmula "de forma enunciativa mas no limitativa" y descripciones que mezclan clases; en México cada solicitud ampara una sola clase. Si tu conocimiento de la edición vigente puede no reflejar cambios recientes (por ejemplo, productos que cambiaron de clase en la versión 2026 o 2027), dilo y marca [VERIFICAR].
+OBSERVACIONES GENERALES DE LA CLASIFICACIÓN DE NIZA (aplícalas cuando un producto o servicio no se clasifique directamente con la lista de clases, las notas explicativas o la lista alfabética; cita la observación que uses en el comentario del término):
+${OBS_NIZA}
+
+${refs?'DOCUMENTOS DE REFERENCIA DEL IMPI (proporcionados por el usuario; tienen prioridad sobre tu conocimiento general y puedes citarlos):\n'+refs:'No hay documentos de referencia del IMPI: basa la propuesta en la Clasificación de Niza y marca [VERIFICAR] lo que dependa de la lista complementaria.'}
+
+${$('#k-signo').value.trim()?'SIGNO: '+$('#k-signo').value.trim()+'\n':''}NEGOCIO / PRODUCTOS / SERVICIOS: ${desc||'(no indicado)'}
+${d0?'DESCRIPCIÓN PRESENTADA U OBJETADA A REVISAR:\n'+d0:''}
+
+TAREA:
+1. "Resumen": clases recomendadas (principal y complementarias) en una tabla Clase | Qué cubre | Prioridad (indispensable, recomendable, opcional).
+2. Por cada clase un subtítulo "## Clase NN" con: tabla Término propuesto | Fuente | Comentario, donde Fuente es [NIZA] si es término de la lista alfabética de Niza, [IMPI] si consta en la lista complementaria o en los documentos de referencia, o [VERIFICAR] si es redacción propia o no estás seguro; notas explicativas o exclusiones relevantes; y la "Descripción para la solicitud" en un párrafo, términos separados por punto y coma, lista para copiar.
+3. ${d0?'Revisión de la descripción presentada: qué términos son objetables y por qué, y la redacción corregida.':'Errores frecuentes a evitar en este caso (por ejemplo, venta en clase 35, alquiler en la clase del servicio, productos en clase de servicios).'}
+4. "Observaciones": productos o servicios que conviene aclarar con el cliente y riesgos de clasificación.
+5. Cierra con una línea: la clasificación es orientativa y debe confirmarse en ClasNiza y conforme a los criterios vigentes del IMPI.
+${REGLAS}
+
+${FORMATO}`;
+  const b=$('#k-go');b.disabled=true;$('#k-stop').hidden=false;$('#k-c2').hidden=false;setPaper('Pensando…',true,$('#k-paper'));$('#k-st').textContent='Clasificando… el primer texto puede tardar un minuto.';
+  kctl=new AbortController();
+  try{const r=await sample(prompt,{modelTier:'complex',cache:false,signal:kctl.signal,onText:({text})=>setPaper(text,false,$('#k-paper'))});kTxt=r.text;setPaper(kTxt,false,$('#k-paper'));$('#k-st').textContent=r.truncated?'La respuesta se cortó; pide menos clases a la vez.':'Listo.'}
+  catch(e){$('#k-st').textContent=errMsg(e);if(e.text){kTxt=e.text;setPaper(kTxt,false,$('#k-paper'))}}
+  b.disabled=false;$('#k-stop').hidden=true;
+};
+$('#k-word').onclick=()=>kTxt&&saveWord(kTxt,`Clasificacion ${$('#k-signo').value||''}`,$('#k-st2'));
+$('#k-copy').onclick=async()=>{try{await navigator.clipboard.writeText(kTxt.replace(/\*\*\*|\*\*/g,''));$('#k-st2').textContent='Copiado.'}catch{$('#k-st2').textContent='No se pudo copiar.'}};
+
+/* ---------- general consultations (chat) ---------- */
+const Q_RULES=`Eres consultor y abogado senior en Propiedad Intelectual en México (propiedad industrial, derechos de autor y conexos, reservas, propia imagen, variedades vegetales, nombres de dominio, competencia desleal) y respondes también consultas de derecho mexicano en general. Tu interlocutor es abogado: usa rigor técnico-jurídico; si pide un texto para cliente, usa lenguaje claro y accionable.
+Marco: LFPPI y disposiciones reglamentarias (IMPI); LFDA y su Reglamento (INDAUTOR; IMPI en infracciones en materia de comercio); Ley Federal de Variedades Vegetales (SNICS); supletorias LFPA, LFPCA (Sala Especializada en PI del TFJA), Ley de Amparo, Código Civil Federal, Código de Comercio, Código Penal Federal y legislación procesal civil según vigencia; tratados (T-MEC, París, Berna, ADPIC, PCT, Madrid, Roma; Niza, Locarno, Viena, IPC).
+Forma: preguntas rápidas, respuesta directa y breve. Análisis estratégicos con: Diagnóstico y figura(s) aplicable(s); Marco legal y supletoriedad; Ruta de acción recomendada; Riesgos y alertas procesales. Si faltan datos críticos, haz 2 o 3 preguntas concretas antes de cerrar la estrategia.
+Reglas: no inventes números de artículos, tesis, jurisprudencias ni tarifas; si no tienes certeza, dilo y marca [VERIFICAR]. Costos y plazos siempre como referencia sujeta a verificación. Búsquedas y antecedentes registrales son orientativos. En litigio o procedimientos contenciosos recuerda brevemente que el análisis requiere validación y firma de abogado titulado. No consultas internet y tu conocimiento tiene fecha de corte: si la respuesta depende de reformas o criterios recientes, adviértelo. Fuera de PI, indica la ley aplicable y sugiere confirmar con un especialista de la materia cuando sea relevante.
+${FORMATO.replace('Devuelve solo el documento, sin comentarios antes ni después.','Responde directamente, sin preámbulos.')}`;
+const Q=ls.get('chat',[]);let qAtt={texts:[],imgs:[]},qctl=null;
+function renderLog(stream){
+  $('#q-log').innerHTML=Q.map((m,i)=>m.role==='user'?`<div class="qu">${esc(m.shown||m.content)}</div>`:`<div class="paper qa" data-i="${i}"></div><div class="row" style="margin:6px 0 14px"><button class="btn" data-qword="${i}">Word</button><button class="btn" data-qcopy="${i}">Copiar</button></div>`).join('')+(stream!==undefined?'<div class="paper qa think" id="q-live"></div>':'');
+  document.querySelectorAll('#q-log .qa[data-i]').forEach(el=>setPaper(Q[+el.dataset.i].content,false,el));
+  if(stream!==undefined)setPaper(stream||'Pensando…',!stream,$('#q-live'));
+}
+$('#q-log').onclick=async e=>{const w=e.target.dataset.qword,c=e.target.dataset.qcopy;
+  if(w)saveWord(Q[+w].content,'Consulta AVA IA',$('#q-st'));
+  if(c){try{await navigator.clipboard.writeText(Q[+c].content.replace(/\*\*\*|\*\*/g,''));$('#q-st').textContent='Copiado.'}catch{$('#q-st').textContent='No se pudo copiar.'}}};
+$('#q-file').onchange=async e=>{
+  for(const f of e.target.files){try{if(f.type.startsWith('image/'))qAtt.imgs.push(f);else{const t=(await fileText(f)).trim();if(t)qAtt.texts.push({n:f.name,t:t.slice(0,60000)})}}catch{}}
+  qAtt.imgs=qAtt.imgs.slice(0,maxImgs);e.target.value='';
+  const n=[...qAtt.texts.map(x=>x.n),...qAtt.imgs.map(f=>f.name||'imagen')];$('#q-att').textContent=n.length?'Adjuntos: '+n.join(', '):'';
+};
+$('#q-stop').onclick=()=>qctl?.abort();
+$('#q-new').onclick=e=>{if(!Q.length)return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='¿Borrar la conversación?';return}Q.length=0;ls.set('chat',Q);renderLog();e.target.dataset.sure='';e.target.textContent='Nueva consulta'};
+$('#q-send').onclick=async()=>{
+  if(!sample)return;const q=$('#q-in').value.trim();if(!q)return;
+  const att=qAtt.texts.map(x=>`\n\nDOCUMENTO ADJUNTO: ${x.n}\n${x.t}`).join('');const imgs=qAtt.imgs;
+  Q.push({role:'user',content:q+att+(imgs.length?`\n\n(Se adjuntan ${imgs.length} imagen(es).)`:''),shown:q+(att||imgs.length?' (con adjuntos)':'')});
+  $('#q-in').value='';qAtt={texts:[],imgs:[]};$('#q-att').textContent='';renderLog('');
+  const turns=[];let size=0;for(let i=Q.length-1;i>=0;i--){size+=Q[i].content.length;if(size>150000&&turns.length)break;turns.unshift({role:Q[i].role,content:Q[i].content})}
+  while(turns.length&&turns[0].role!=='user')turns.shift();
+  const b=$('#q-send');b.disabled=true;$('#q-stop').hidden=false;$('#q-st').textContent='Pensando…';qctl=new AbortController();
+  try{
+    const r=await sample([{role:'user',content:Q_RULES},...turns],{modelTier:'complex',cache:false,signal:qctl.signal,images:imgs.length?imgs:undefined,onText:({text})=>{const el=$('#q-live');if(el)setPaper(text,false,el)}});
+    Q.push({role:'assistant',content:r.text});$('#q-st').textContent=r.truncated?'La respuesta se cortó.':'';
+  }catch(e){$('#q-st').textContent=errMsg(e);if(e.text)Q.push({role:'assistant',content:e.text+'\n\n[Respuesta interrumpida]'});else Q.pop()}
+  ls.set('chat',Q.slice(-40));renderLog();b.disabled=false;$('#q-stop').hidden=true;
+};
+renderLog();
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Formatos y machotes del despacho: pueden contener datos de clientes. Nunca se suben.
+formatos/
+**/formatos/
+
+# Documentos de trabajo y exportaciones
+*.docx
+*.doc
+*.pdf
+!docs/**/*.pdf
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Configuración local de herramientas
+.claude/
+.env
+.env.*
