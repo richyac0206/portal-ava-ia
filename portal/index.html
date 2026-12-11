@@ -1236,7 +1236,7 @@ const REGLAS=`REGLAS ESTRICTAS:
 function guiaActual(mod='oficios'){
   const sel=$((MODS[mod]||MODS.oficios).sel),p=allProfiles(mod).find(x=>x.id===sel.value)||BASE;
   if(p.fijo)return p.guia+'\n\n'+despachoTxt();
-  return despachoTxt()+`\n\nGUÍA PRINCIPAL DEL USUARIO ("${p.nombre}"): manda en estructura, fórmulas, tono, trato y formato.
+  return despachoTxt()+`\n\nGUÍA PRINCIPAL DEL USUARIO ("${p.nombre}"): manda en estructura, fórmulas, tono, trato y formato del tipo de documento que se pide (nunca cambia el tipo de documento: si la guía solo trae reportes y se pide una contestación, se redacta una contestación).
 ${p.guia}
 
 GUÍA DE RESPALDO (AVA): úsala SOLO para secciones o tipos de documento que la guía principal no cubra (por ejemplo, si la principal solo trae reportes, usa esta para la contestación). Si hay conflicto, prevalece la guía principal. No copies de aquí datos del despacho (apoderado, domicilio, correo) si la guía principal trae los suyos.
@@ -1249,7 +1249,11 @@ function promptDraft(kind){
    ?`TAREA: Redacta el REPORTE DE OFICIO: un correo al cliente o corresponsal que informa el oficio, explica y analiza cada objeción, indica la viabilidad de superarla (alta, media o baja) con su razón, propone la estrategia (argumentos, limitación de productos o servicios, carta de consentimiento, coexistencia, caducidad o nulidad de la anterioridad, según aplique), señala costos, el plazo y los documentos o la información que se necesitan del cliente. Escríbelo en ${lang==='en'?'INGLÉS':'ESPAÑOL'}.
 Después del correo, agrega una línea vacía y la sección "## NOTAS INTERNAS (no enviar al cliente)" en español, con: origen (${d.origen}), datos del oficio, cálculo del plazo (sujeto a verificación), viabilidad por objeción, riesgos y pendientes.`
    :`TAREA: Redacta la CONTESTACIÓN completa al oficio, en español, dirigida al IMPI: rubro, destinatario, proemio, oportunidad, transcripción del oficio, argumentos de hecho y de derecho por cada objeción (en capítulos), y petitorios, con firma. Atiende TODAS las objeciones. Usa marcadores para los datos del apoderado que no se indiquen.`;
+  const QUE=kind==='reporte'
+   ?'DOCUMENTO QUE DEBES ENTREGAR: REPORTE DE OFICIO (correo al cliente). No redactes la contestación al IMPI. De la guía de estilo usa solo lo que corresponde a reportes.'
+   :'DOCUMENTO QUE DEBES ENTREGAR: CONTESTACIÓN AL IMPI (escrito formal dirigido a la autoridad, con proemio, argumentos y petitorios, firmado por el apoderado). NO es un correo ni un reporte al cliente: no saludes al cliente, no expliques costos ni pidas instrucciones. De la guía de estilo usa solo lo que corresponde a contestaciones; si no trae ejemplos de contestación, usa la guía de respaldo para la estructura y la guía del usuario solo para el tono y los datos del despacho.';
   return`Eres un abogado senior especialista en propiedad intelectual en México, de un despacho que representa al solicitante.
+${QUE}
 ${tarea}
 ${omp?'ORIGEN: designación de México en un registro internacional (Protocolo de Madrid, vía OMPI). Aplica sus reglas: notificación conforme al Protocolo de Madrid, división por clases, destinatario habitual un corresponsal extranjero.':'ORIGEN: solicitud nacional ante el IMPI.'}
 ${imgNote()} Úsalas para citas textuales exactas.
@@ -1268,7 +1272,9 @@ ${KB}
 
 ${REGLAS}
 
-${FORMATO}`;
+${FORMATO}
+
+RECUERDA: ${QUE}`;
 }
 function promptReview(kind,draft){
   return`Eres un REVISOR INDEPENDIENTE, abogado senior de marcas en México. No participaste en la redacción. Tienes solo el oficio (imágenes adjuntas; ${imgNote()}) y el entregable: ${kind==='reporte'?'un reporte de oficio (correo al cliente) con notas internas':'una contestación de oficio al IMPI'}.
@@ -1300,7 +1306,12 @@ $('#redactar').onclick=async()=>{
     for(const k of kinds){
       S.cur=k;renderDocTabs(kinds);
       ctl=new AbortController();$('#st2').textContent=`Redactando ${LABEL[k].toLowerCase()}… el primer texto puede tardar un minuto.`;setPaper('Pensando…',true);
-      const r=await sample(promptDraft(k),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>setPaper(text)});
+      let r=await sample(promptDraft(k),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>setPaper(text)});
+      /* a contestación always ends with petitorios; if it came back as a client email, ask once more */
+      if(k==='contestacion'&&!r.truncated&&!/petitori/i.test(r.text)){
+        $('#st2').textContent='El texto salió como reporte; pidiendo de nuevo la contestación…';setPaper('Pensando…',true);
+        r=await sample('IMPORTANTE: un intento anterior devolvió un correo al cliente. Ahora entrega SOLO la contestación formal al IMPI, con proemio, capítulo de argumentos y PETITORIOS numerados.\n\n'+promptDraft(k),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>setPaper(text)});
+      }
       S.docs[k]=r.text;
       if($('#rev').checked){
         ctl=new AbortController();$('#st2').textContent=`Revisión independiente de ${LABEL[k].toLowerCase()}…`;
