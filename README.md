@@ -98,4 +98,8 @@ HTML, CSS y JavaScript sin framework · Claude (artefactos de claude.ai) · [pdf
 
 ## Licencia
 
-[PENDIENTE: elegir licencia]
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Puedes ver, probar y modificar el código para fines **no comerciales** (estudio, investigación, evaluación, uso personal, instituciones educativas o públicas).
+
+**Cualquier uso comercial requiere autorización por escrito del autor**, incluido usar el portal en un despacho o empresa para atender clientes. Para solicitarla, abre un *issue* en este repositorio.
+
+> **License.** [PolyForm Noncommercial 1.0.0](LICENSE.md). Noncommercial use only; any commercial use, including use by a law firm or business to serve clients, requires the author's written permission.
