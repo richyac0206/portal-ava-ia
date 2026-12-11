@@ -285,13 +285,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
     <div class="full"><label for="b-crit">Criterios de búsqueda para Marcanet (edítalos)</label><textarea id="b-crit" style="min-height:150px"></textarea></div>
     <div class="full" id="b-vienawrap" hidden><label for="b-viena">Códigos de Viena para la búsqueda figurativa</label><textarea id="b-viena" style="min-height:80px"></textarea></div>
    </div>
-   <div class="chips" style="margin-top:10px"><a class="btn" href="https://marcanet.impi.gob.mx/marcanet/" target="_blank" rel="noopener" style="text-decoration:none">Abrir Marcanet</a><button class="btn" id="b-copycrit">Copiar criterios</button></div>
+   <div class="chips" style="margin-top:10px"><a class="btn" href="https://marcanet2.impi.gob.mx/" target="_blank" rel="noopener" style="text-decoration:none">Abrir Marcanet 2.0</a><button class="btn" id="b-copycrit">Copiar criterios</button></div>
   </div>
  </div>
 
  <div class="card" id="b-c2" hidden>
   <h2><span class="n">2</span>Resultados de Marcanet</h2>
-  <p class="sub">Haz las búsquedas con los criterios y sube los resultados de cada clase por separado (PDF, capturas o texto pegado). Los clasifico por riesgo dentro de cada clase. Repite para todas las clases que quieras revisar.</p>
+  <p class="sub">Haz las búsquedas con los criterios en Marcanet 2.0 y sube los resultados de cada clase por separado (PDF, capturas o texto pegado). Con el Conector Marcanet 2.0 basta con "Copiar marcados para AVA" y pegarlos aquí. Los clasifico por riesgo dentro de cada clase. Repite para todas las clases que quieras revisar.</p>
   <div class="chips" id="b-gchips" style="margin-bottom:10px"></div>
   <div style="max-width:320px"><label for="b-gclase">Clase que revisan estos resultados</label><input type="text" id="b-gclase" placeholder="Ejemplo: 25" inputmode="numeric"></div>
   <div class="row"><label class="btn" for="b-res" style="margin:0">Subir resultados (PDF o imágenes)</label><input type="file" id="b-res" accept="application/pdf,image/*" multiple hidden><span class="st" id="b-resst"></span></div>
@@ -328,11 +328,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   </div>
   <div id="k-refsel"></div>
   <div class="row"><button class="btn p" id="k-go">Clasificar</button><button class="btn" id="k-stop" hidden>Detener</button><span class="st" id="k-st"></span></div>
-  <div class="chips" style="margin-top:12px"><a class="btn" href="https://clasniza.impi.gob.mx/" target="_blank" rel="noopener" style="text-decoration:none">ClasNiza (IMPI)</a><a class="btn" href="https://nclpub.wipo.int/es" target="_blank" rel="noopener" style="text-decoration:none">Niza (OMPI)</a></div>
+  <div class="chips" style="margin-top:12px"><a class="btn" href="https://nclpub.wipo.int/es" target="_blank" rel="noopener" style="text-decoration:none">Niza (OMPI)</a></div>
  </div>
  <div class="card" id="k-c2" hidden>
   <h2><span class="n">2</span>Clasificación propuesta</h2>
-  <p class="sub">Orientativa: confirma cada término en ClasNiza antes de presentar. [NIZA] y [IMPI] indican la lista de donde viene el término; lo marcado en amarillo requiere verificación.</p>
+  <p class="sub">Orientativa: confirma cada término en la Clasificación de Niza y con los criterios del IMPI antes de presentar. [NIZA] y [IMPI] indican la lista de donde viene el término; lo marcado en amarillo requiere verificación.</p>
   <div class="paper" id="k-paper"></div>
   <div class="row"><button class="btn p" id="k-word">Descargar Word</button><button class="btn" id="k-copy">Copiar texto</button><span class="st" id="k-st2"></span></div>
  </div>
@@ -414,7 +414,7 @@ CONOCIMIENTO TÉCNICO (México, marcas):
 </script>
 
 <script type="text/plain" id="obsniza">
-Observaciones generales (IMPI, ClasNiza)
+Observaciones generales de la Clasificación de Niza (IMPI)
 Las indicaciones de los productos o servicios que figuran en los títulos de las clases constituyen indicaciones generales relativas a los sectores a los que pertenecen en principio estos productos o servicios. Es por ello que resulta importante consultar la lista alfabética para asegurarse de la clasificación exacta de cada producto o servicio concreto.
 Productos
 Si un producto no puede clasificarse con ayuda de la lista de clases, de las notas explicativas o de la lista alfabética, las siguientes observaciones indican los criterios que conviene aplicar:
@@ -662,7 +662,7 @@ function fillForm(d){
 FIELDS.forEach(k=>$('#f-'+k).addEventListener('input',()=>{if(S.data)S.data[k]=$('#f-'+k).value;if(k.startsWith('fecha'))calcPlazos()}));
 
 /* ---------- IMPI public database: user brings the ficha, app proposes, user confirms ---------- */
-const IMP_LINKS=[['Marcanet (IMPI)','https://marcanet.impi.gob.mx/marcanet/'],['TMview','https://www.tmdn.org/tmview/'],['Global Brand Database (OMPI)','https://branddb.wipo.int/']];
+const IMP_LINKS=[['Marcanet 2.0 (IMPI)','https://marcanet2.impi.gob.mx/'],['TMview','https://www.tmdn.org/tmview/'],['Global Brand Database (OMPI)','https://branddb.wipo.int/']];
 function renderImpLinks(){
   const l=[...IMP_LINKS];if($('#f-origen').value==='OMPI')l.push(['Madrid Monitor (OMPI)','https://www3.wipo.int/madrid/monitor/']);
   const num=$('#f-expediente').value.trim();
@@ -1276,7 +1276,7 @@ async function loadRefs(){
   S.refs=list||ls.get('refs',[]);renderRefs();
 }
 function renderRefs(){
-  $('#k-refs').innerHTML='<div class="prof"><div><b>Observaciones generales (ClasNiza, IMPI)</b><small>Precargadas tal como las publica el IMPI · se usan siempre</small></div></div>'+(S.refs.length?S.refs.map(r=>`<div class="prof"><div><b>${esc(r.nombre)}</b><small>${(r.texto||'').length.toLocaleString('es-MX')} caracteres · ${esc(r.fecha||'')}</small></div><button class="btn" data-delref="${esc(r.id)}">Eliminar</button></div>`).join(''):'<p class="st">Aún no has agregado la lista complementaria ni otros criterios del IMPI.</p>');
+  $('#k-refs').innerHTML='<div class="prof"><div><b>Observaciones generales de la Clasificación de Niza (IMPI)</b><small>Precargadas tal como las publica el IMPI · se usan siempre</small></div></div>'+(S.refs.length?S.refs.map(r=>`<div class="prof"><div><b>${esc(r.nombre)}</b><small>${(r.texto||'').length.toLocaleString('es-MX')} caracteres · ${esc(r.fecha||'')}</small></div><button class="btn" data-delref="${esc(r.id)}">Eliminar</button></div>`).join(''):'<p class="st">Aún no has agregado la lista complementaria ni otros criterios del IMPI.</p>');
   $('#k-refsel').innerHTML=S.refs.length?`<div class="chips" style="margin-top:12px">${S.refs.map(r=>`<label><input type="checkbox" data-useref="${esc(r.id)}" checked> Usar: ${esc(r.nombre)}</label>`).join('')}</div>`:'';
 }
 async function putRef(r){S.refs.push(r);if(storeMode==='db'){try{await db.collection('data/users/'+uid).doc(r.id).set(r)}catch{storeMode='local'}}if(storeMode!=='db')ls.set('refs',S.refs);renderRefs()}
@@ -1302,7 +1302,7 @@ $('#k-go').onclick=async()=>{
   const now=new Date(),ed=now.getFullYear()>=2027?'13.ª edición, versión 2027 (NCL 13-2027), vigente desde el 1 de enero de 2027':'13.ª edición, versión 2026 (NCL 13-2026), vigente desde el 1 de enero de 2026; la versión 2027 entra en vigor el 1 de enero de 2027';
   const lang=document.querySelector('input[name=klang]:checked')?.value;
   const prompt=`Eres un abogado mexicano especialista en clasificación de productos y servicios para marcas ante el IMPI. Redacta en ${lang==='en'?'INGLÉS (con la descripción para el IMPI en español)':'ESPAÑOL'}.
-MARCO: Clasificación Internacional de Niza, ${ed}. El IMPI examina con la Clasificación de Niza y su lista complementaria (consultable en ClasNiza); exige términos claros y precisos, rechaza términos vagos, la fórmula "de forma enunciativa mas no limitativa" y descripciones que mezclan clases; en México cada solicitud ampara una sola clase. Si tu conocimiento de la edición vigente puede no reflejar cambios recientes (por ejemplo, productos que cambiaron de clase en la versión 2026 o 2027), dilo y marca [VERIFICAR].
+MARCO: Clasificación Internacional de Niza, ${ed}. El IMPI examina con la Clasificación de Niza y su lista complementaria (la consulta ClasNiza del IMPI deja de funcionar el 31 de diciembre de 2026); exige términos claros y precisos, rechaza términos vagos, la fórmula "de forma enunciativa mas no limitativa" y descripciones que mezclan clases; en México cada solicitud ampara una sola clase. Si tu conocimiento de la edición vigente puede no reflejar cambios recientes (por ejemplo, productos que cambiaron de clase en la versión 2026 o 2027), dilo y marca [VERIFICAR].
 OBSERVACIONES GENERALES DE LA CLASIFICACIÓN DE NIZA (aplícalas cuando un producto o servicio no se clasifique directamente con la lista de clases, las notas explicativas o la lista alfabética; cita la observación que uses en el comentario del término):
 ${OBS_NIZA}
 
@@ -1316,7 +1316,7 @@ TAREA:
 2. Por cada clase un subtítulo "## Clase NN" con: tabla Término propuesto | Fuente | Comentario, donde Fuente es [NIZA] si es término de la lista alfabética de Niza, [IMPI] si consta en la lista complementaria o en los documentos de referencia, o [VERIFICAR] si es redacción propia o no estás seguro; notas explicativas o exclusiones relevantes; y la "Descripción para la solicitud" en un párrafo, términos separados por punto y coma, lista para copiar.
 3. ${d0?'Revisión de la descripción presentada: qué términos son objetables y por qué, y la redacción corregida.':'Errores frecuentes a evitar en este caso (por ejemplo, venta en clase 35, alquiler en la clase del servicio, productos en clase de servicios).'}
 4. "Observaciones": productos o servicios que conviene aclarar con el cliente y riesgos de clasificación.
-5. Cierra con una línea: la clasificación es orientativa y debe confirmarse en ClasNiza y conforme a los criterios vigentes del IMPI.
+5. Cierra con una línea: la clasificación es orientativa y debe confirmarse en la Clasificación de Niza vigente y conforme a los criterios vigentes del IMPI.
 ${REGLAS}
 
 ${FORMATO}`;
