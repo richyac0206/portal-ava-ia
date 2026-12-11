@@ -1362,7 +1362,7 @@ function wRuns(s,forceB,font){
 const SP='<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>';
 let DIMG=null,DN=0;
 function wImg(){const cx=Math.round(Math.min(1828800,1828800*DIMG.w/DIMG.h)),cy=Math.round(cx*DIMG.h/DIMG.w);return`<w:p><w:pPr>${SP}<w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${++DN}" name="Signo ${DN}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="signo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
-function wP(x,{jc='both',ind='',b=false,font}){if(String(x).trim()==='[[SIGNO]]')return DIMG?wImg():wP('[Diseño del signo: ver título original]',{jc:'center',font});return`<w:p><w:pPr>${SP}${ind}<w:jc w:val="${jc}"/></w:pPr>${wRuns(x,b,font)}</w:p>`}
+function wP(x,{jc='both',ind='',b=false,font}){if(String(x).replace(/\*/g,'').trim()==='[[SIGNO]]')return DIMG?wImg():wP('[Diseño del signo: ver título original]',{jc:'center',font});return`<w:p><w:pPr>${SP}${ind}<w:jc w:val="${jc}"/></w:pPr>${wRuns(x,b,font)}</w:p>`}
 function docXml(txt,font){
   const body=blocks(txt).map(bk=>{
     switch(bk.t){
@@ -1734,7 +1734,7 @@ for(const[k,m]of Object.entries(DM)){
   ['tipo','lang','dest','ins'].forEach(f=>$(`#${k}-${f}`).addEventListener('change',save));
   if(k==='concesion'){const tl=()=>{if($('#concesion-tipo').value==='traduccion')$('#concesion-lang').value='en'};$('#concesion-tipo').addEventListener('change',tl)}
   if(k==='cotiz'){$('#cotiz-tipo').addEventListener('change',()=>{if($('#cotiz-tipo').value==='fees')$('#cotiz-lang').value='en'})}
-  if(DS[k].txt){$(`#${k}-out`).hidden=false;setPaper(DS[k].txt,false,$(`#${k}-paper`))}
+  if(DS[k].txt){$(`#${k}-out`).hidden=false;dmPaper(k,DS[k].txt)}
   $(`#${k}-files`).onchange=async e=>{
     const fs=[...e.target.files];e.target.value='';$(`#${k}-fst`).textContent='Preparando…';
     for(const f of fs){
@@ -1759,17 +1759,17 @@ for(const[k,m]of Object.entries(DM)){
     $(`#${k}-out`).hidden=false;setPaper('Pensando…',true,$(`#${k}-paper`));$(`#${k}-st`).textContent='Redactando… el primer texto puede tardar un minuto.';
     const imgs=DS[k].files.filter(x=>x.b).map(x=>x.b);
     try{
-      const r=await sample(dmPrompt(k),{images:imgs.length?imgs:undefined,modelTier:'complex',cache:false,signal:dctl.signal,onText:({text})=>setPaper(text,false,$(`#${k}-paper`))});
-      DS[k].txt=r.text;save();setPaper(r.text,false,$(`#${k}-paper`));
+      const r=await sample(dmPrompt(k),{images:imgs.length?imgs:undefined,modelTier:'complex',cache:false,signal:dctl.signal,onText:({text})=>dmPaper(k,text)});
+      DS[k].txt=r.text;save();dmPaper(k,r.text);
       $(`#${k}-st`).textContent=r.truncated?'El documento se cortó; pide algo más breve o sube menos páginas.':'Listo. Revísalo abajo.';
       $(`#${k}-out`).scrollIntoView({behavior:'smooth'});
-    }catch(e){$(`#${k}-st`).textContent=errMsg(e);if(e?.text){DS[k].txt=e.text;setPaper(e.text,false,$(`#${k}-paper`))}}
+    }catch(e){$(`#${k}-st`).textContent=errMsg(e);if(e?.text){DS[k].txt=e.text;dmPaper(k,e.text)}}
     b.disabled=false;$(`#${k}-stop`).hidden=true;
   };
   const cur=()=>{const ed=$(`#${k}-editor`);if(!ed.hidden){DS[k].txt=ed.value;save()}return DS[k].txt};
   $(`#${k}-edit`).onclick=()=>{const ed=$(`#${k}-editor`),pa=$(`#${k}-paper`);
     if(ed.hidden){ed.value=DS[k].txt;ed.hidden=false;pa.hidden=true;$(`#${k}-edit`).textContent='Ver documento'}
-    else{DS[k].txt=ed.value;save();ed.hidden=true;pa.hidden=false;setPaper(ed.value,false,pa);$(`#${k}-edit`).textContent='Editar texto'}};
+    else{DS[k].txt=ed.value;save();ed.hidden=true;pa.hidden=false;dmPaper(k,ed.value);$(`#${k}-edit`).textContent='Editar texto'}};
   $(`#${k}-copy`).onclick=async()=>{try{await navigator.clipboard.writeText(cur().replace(/\*\*\*|\*\*/g,'').replace(/\[\[SIGNO\]\]/g,'[Diseño]'));$(`#${k}-st2`).textContent='Copiado.'}catch{$(`#${k}-st2`).textContent='No se pudo copiar.'}};
   $(`#${k}-word`).onclick=()=>{const t=cur();if(!t.trim())return;const tp=$(`#${k}-tipo`).value,lab=typeof m.lab==='string'?m.lab:m.lab[tp];
     saveWord(t,`${lab} ${$(`#${k}-tipo`).selectedOptions[0].text.split(' (')[0]} ${$(`#${k}-dest`).value}`,$(`#${k}-st2`),DS[k].img)};
@@ -1781,6 +1781,7 @@ function dmFiles(k){
   const names=[...new Set(DS[k].files.map(x=>x.n.replace(/ (p\.\d+|\(texto\))$/,'')))];
   $(`#${k}-fst`).innerHTML=names.length?names.map(n=>`${esc(n)} <button class="btn" data-rm="${esc(n.split(' ')[0])}" style="min-height:30px;padding:2px 10px">Quitar</button>`).join(' · '):'';
 }
+function dmPaper(k,txt){const pa=$(`#${k}-paper`);setPaper(String(txt).replace(/\*{0,3}\[\[SIGNO\]\]\*{0,3}/g,"SIGNOxIMG"),false,pa);const im=DS[k]?.img;pa.innerHTML=pa.innerHTML.replace(/SIGNOxIMG/g,im?`<img alt="Diseño del signo" src="${im.url}" style="max-height:120px;max-width:180px;vertical-align:middle">`:"<i>[Diseño del signo: sube el título en PDF o la imagen]</i>")}
 function showSigno(k,msg){
   $(`#${k}-ist`).innerHTML=`<img alt="Signo" src="${DS[k].img.url}" style="max-height:70px;vertical-align:middle;border:1px solid var(--line);background:#fff;padding:4px"> ${esc(msg)} <button class="btn" id="${k}-imgx" style="min-height:32px;padding:2px 10px">Quitar</button>`;
   $(`#${k}-imgx`).onclick=()=>{DS[k].img=null;$(`#${k}-ist`).textContent='Sin imagen: en el Word irá un marcador.'};
@@ -1806,7 +1807,7 @@ function dmPrompt(k){
   const textos=DS[k].files.filter(x=>x.t).map(x=>`=== ${x.n} ===\n${x.t}`).join('\n\n');
   const nimg=DS[k].files.filter(x=>x.b).length;
   const tarifas=k==='cotiz'?(DESP.tarifas?`\n\nTARIFAS DEL DESPACHO (úsalas tal cual; lo que no esté aquí va como [MONTO: confirmar]):\n${DESP.tarifas}`:'\n\nTARIFAS DEL DESPACHO: no se han capturado en el Perfil del despacho. Usa [MONTO: confirmar] en todos los montos que no vengan en las indicaciones.'):'';
-  const extra=k==='concesion'?(tp.value==='traduccion'?`\nSi el registro tiene diseño, pon una línea que diga exactamente [[SIGNO]] donde va el diseño${DS[k].img?' (el usuario subió la imagen; se insertará ahí)':' (el usuario no subió imagen; se mostrará un marcador)'}.`:`\nEn la fila Logo pon [[SIGNO]] solo si el registro tiene diseño${DS[k].img?' (el usuario subió la imagen)':''}; si es nominativa, n/a.`):'';
+  const extra=k==='concesion'?(tp.value==='traduccion'?`\nSi el registro tiene diseño, pon una línea que diga exactamente [[SIGNO]] donde va el diseño${DS[k].img?' (el usuario subió la imagen; se insertará ahí)':' (el usuario no subió imagen; se mostrará un marcador)'}.`:`\nFila Logo: si el registro tiene diseño (marca mixta, innominada, tridimensional o con logotipo), la celda debe decir exactamente [[SIGNO]], sin negritas ni otro texto; ahí se inserta la imagen del diseño. Solo si es nominativa escribe n/a.`):'';
   return`Eres un abogado senior de propiedad intelectual en México que redacta para el despacho. Fecha de hoy: ${hoy}.
 TAREA: redacta "${tp.selectedOptions[0].text}" ${lang==='bi'?'BILINGÜE A DOBLE COLUMNA: todo el documento como tabla de dos columnas, español | inglés, una fila por párrafo':'en '+(lang==='en'?'INGLÉS':'ESPAÑOL')}.${extra}
 Cliente o destinatario: ${$(`#${k}-dest`).value.trim()||'(no indicado: usa marcador)'}.
