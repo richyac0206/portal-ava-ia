@@ -33,6 +33,12 @@ Un error de plazo, un folio equivocado o un residuo de otro caso tiene consecuen
 | **Mis estilos** | Cada usuario sube sus propios escritos y el portal genera su guía de estilo, **por módulo**. Los documentos salen con su estructura, fórmulas y tono. |
 | **Perfil del despacho** | Apoderado, domicilio, correo de notificaciones y autorizados, compartidos con el equipo. No hay datos de ningún despacho escritos en el código. |
 
+### Conector Marcanet 2.0
+
+[`conector-marcanet/`](conector-marcanet/) es una extensión para Chrome o Edge que consulta **Marcanet 2.0 del IMPI** directamente: búsqueda fonética, simple y con sinónimos, filtrada por clase, y la ficha completa de cada expediente (titular, vigencia, productos, códigos de Viena, oficios y liga a ViDoc). Con un clic copia los resultados o la ficha en el formato que el portal ya sabe leer. **Ya no hay que subir capturas ni PDFs.**
+
+Es importante porque el 31 de diciembre de 2026 dejan de funcionar el Marcanet anterior, ClasNiza y MARCia. Instalación y uso en su [README](conector-marcanet/README.md).
+
 ### Salvaguardas
 
 - **Nada se inventa:** artículos, tesis y tarifas dudosos se marcan como `[VERIFICAR]`; los datos faltantes quedan como marcadores resaltados en el Word.
@@ -70,6 +76,7 @@ También funciona en tema oscuro ([captura](docs/capturas/inicio-oscuro.png)) y 
 - **Cero costo de tokens para el despacho.** Cada consulta a la IA se hace con la cuenta de Claude de quien abre el portal.
 - **Una copia por despacho.** Cada despacho publica su propia copia; sus datos (perfil, estilos y, en fases siguientes, clientes y cláusulas) no se mezclan con los de otro.
 - **Sin servidor propio.** Los Word se arman en el navegador (JSZip); los PDF y Word de entrada se leen en el navegador (pdf.js, mammoth).
+- **Datos del IMPI sin capturas.** El conector de Marcanet 2.0 corre en el navegador del usuario, consulta los mismos servicios públicos que la página del IMPI y entrega el texto al portal; no hay servidor intermedio.
 - **Preparado para crecer.** El plan contempla pasar a un servidor propio con la API de Claude (multiempresa, pagos) aprovechando la interfaz, las instrucciones y la generación de Word.
 
 ## Cómo usarlo

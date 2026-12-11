@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AVA IA · Marcanet 2.0</title>
+<style>
+:root{--g:#1f5c3f;--gold:#b8925a;--line:#dbe3de;--mute:#5d6a62}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f4;color:#18201b;font:15px/1.5 "Public Sans",system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:18px 5vw}
+header b{font-size:22px;border:2px solid var(--gold);border-radius:8px;padding:0 10px;margin-right:12px}
+main{max-width:1100px;margin:auto;padding:20px 4vw 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+input,select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{min-height:42px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font:600 14px inherit;cursor:pointer}
+button.p{background:var(--g);border-color:var(--g);color:#fff}
+button:disabled{opacity:.5}
+.st{color:var(--mute);font-size:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid #eef2ef;text-align:left;vertical-align:top}
+th{color:#4d5a52;border-bottom:1px solid var(--line)}
+td img{width:48px;height:48px;object-fit:contain}
+pre{white-space:pre-wrap;background:#f7faf8;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;max-height:420px;overflow:auto}
+.chk{display:flex;gap:6px;align-items:center;font-weight:600;font-size:14px}.chk input{width:18px;min-height:18px}
+</style>
+</head>
+<body>
+<header><b>AVA IA</b>Conector Marcanet 2.0 (IMPI)</header>
+<main>
+<div class="card">
+ <div class="grid">
+  <div><label for="q">Denominación</label><input id="q" placeholder="Ej. SOLARIA"></div>
+  <div><label for="cl">Clases (separadas por coma)</label><input id="cl" placeholder="25, 35"></div>
+  <div><label for="modo">Tipo de búsqueda</label><select id="modo"><option value="fon">Fonética (requiere clase)</option><option value="sim">Simple (palabra contenida)</option><option value="sins">Simple + sinónimos</option></select></div>
+ </div>
+ <div class="row"><button class="p" id="go">Buscar en Marcanet</button><span class="st" id="st"></span></div>
+</div>
+
+<div class="card" id="rc" hidden>
+ <div class="row" style="margin-top:0;justify-content:space-between"><b id="tot"></b>
+  <div class="row" style="margin:0"><button id="selall">Marcar todos</button><button class="p" id="cpres">Copiar marcados para AVA</button><button id="csv">Descargar CSV</button></div></div>
+ <p class="st">Pega lo copiado en AVA IA → Búsqueda → "pega aquí el texto de los resultados". Usa "Ficha" para traer titular, vigencia, productos y oficios de un antecedente.</p>
+ <div class="tw"><table><thead><tr><th></th><th>Logo</th><th>Signo</th><th>Exp. / Reg.</th><th>Clase</th><th>Estatus</th><th>Titular</th><th>Vigencia</th><th>Sim.</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+
+<div class="card" id="fc" hidden>
+ <div class="row" style="margin-top:0;justify-content:space-between"><b>Ficha del expediente</b><div class="row" style="margin:0"><button class="p" id="cpf">Copiar ficha para AVA</button><a id="vidoc" target="_blank" rel="noopener">Ver documentos en ViDoc</a></div></div>
+ <pre id="ficha"></pre>
+</div>
+
+<div class="card">
+ <b>Consultar un expediente directo</b>
+ <div class="row"><input id="ne" placeholder="Número de expediente" style="max-width:220px"><button id="goe">Traer ficha</button><span class="st" id="ste"></span></div>
+</div>
+</main>
+<script src="marcanet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
