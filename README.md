@@ -5,7 +5,7 @@ Convierte un oficio del IMPI en el reporte para el cliente o en la contestación
 
 > **English summary.** AVA IA is an AI work portal for Mexican IP law firms. It reads official actions from the Mexican Trademark Office (IMPI) from a photo or PDF and drafts the client report or the formal response, prepares trademark clearance searches, suggests Nice classifications and answers legal questions — in each lawyer's own writing style, exported to Word. It runs as a Claude artifact: every user works with their own Claude account, so the firm carries no AI token costs.
 
-**Demo en vivo:** [ENLACE A LA DEMO — compartir desde claude.ai › Share]
+**Demo en vivo:** https://claude.ai/artifact/WEovfmDLyusPL9T8ZgN3FT (se abre con una cuenta de Claude)
 **Video:** [ENLACE AL VIDEO]
 
 ![Inicio del portal](docs/capturas/inicio.png)
