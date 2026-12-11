@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AVA IA · Conector Marcanet 2.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Busca en Marcanet 2.0 (IMPI) y envía resultados y fichas a AVA IA sin capturas ni PDFs.",
   "permissions": ["cookies", "clipboardWrite", "storage"],
   "host_permissions": ["https://marcanet2.impi.gob.mx/*"],

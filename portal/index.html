@@ -242,7 +242,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
   <div id="objs"></div>
   <div class="imp">
    <h3 style="font-size:16px;margin:0 0 4px">Completar con la base del IMPI</h3>
-   <p class="st" style="margin:0 0 10px">Busca el expediente (y las anterioridades) en la consulta pública y sube una captura o PDF de la ficha, o pega su texto. La app propone los datos que faltan o no coinciden y tú decides cuáles usar.</p>
+   <p class="st" style="margin:0 0 10px">Con el Conector Marcanet 2.0: copia los números, trae las fichas en el Conector y pégalas aquí; los datos se acomodan solos en cada anterioridad de arriba. También puedes subir una captura o PDF de una ficha.</p>
    <div class="chips" id="implinks"></div>
    <div class="row" style="margin-top:10px">
     <label class="btn" for="impfiles" style="margin:0">Subir captura o PDF de la ficha</label>
@@ -949,9 +949,59 @@ function fillForm(d){
   const adv=[...(d.advertencias||[])];if(!d.fecha_notificacion)adv.unshift('Captura la fecha de notificación para calcular el plazo.');
   $('#advert').innerHTML=adv.filter(Boolean).map(a=>`<div class="warn">${esc(a)}</div>`).join('');
   const objs=(d.objeciones||[]).map((o,i)=>`<div class="obj"><b>${i+1}. ${esc(o.titulo)}</b><br>${esc(o.resumen)}${o.cita?`<q>${esc(o.cita.slice(0,400))}${o.cita.length>400?'…':''}</q>`:''}</div>`).join('');
-  const ants=(d.anterioridades||[]).filter(a=>a.signo||a.registro).map(a=>`<li>${esc(a.signo)} · ${esc(a.registro||a.solicitud)} · cl. ${esc(a.clase)} · ${esc(a.titular)}</li>`).join('');
-  $('#objs').innerHTML=(objs?'<h3 style="font-size:16px;margin:16px 0 4px">Objeciones</h3>'+objs:'')+(ants?`<h3 style="font-size:16px;margin:12px 0 4px">Anterioridades citadas</h3><ul>${ants}</ul>`:'');
-  calcPlazos();renderImpLinks();
+  $('#objs').innerHTML=(objs?'<h3 style="font-size:16px;margin:16px 0 4px">Objeciones</h3>'+objs:'')+'<div id="antbox"></div>';
+  renderAnts();calcPlazos();renderImpLinks();
+}
+/* cited prior marks: one editable card each; Marcanet 2.0 data lands here */
+const ANT_F=[['signo','Signo'],['registro','Registro'],['solicitud','Solicitud / expediente'],['clase','Clase'],['titular','Titular',1],['estatus','Estatus'],['vigencia','Vigencia'],['fecha_presentacion','Fecha de presentación'],['fecha_registro','Fecha de registro'],['productos','Productos o servicios',2],['notas','Notas para la estrategia',2]];
+function renderAnts(){
+  const box=$('#antbox');if(!box)return;const list=S.data?.anterioridades||[];
+  box.innerHTML=`<h3 style="font-size:16px;margin:12px 0 4px">Anterioridades citadas</h3>`+(list.length?'':'<p class="st" style="margin:0">El oficio no cita anterioridades. Puedes agregar una.</p>')
+   +list.map((a,i)=>`<div class="obj" data-ai="${i}"><b>${i+1}. ${esc(a.signo||'(sin signo)')}</b> ${a.fuente?`<span class="tag">✓ ${esc(a.fuente)}</span>`:'<span class="tag v">Sin datos de Marcanet</span>'}
+    <div class="grid" style="margin-top:8px">${ANT_F.map(([k,l,w])=>`<div${w?' class="full"':''}><label style="font-size:13px">${l}</label>${w===2?`<textarea data-af="${k}" style="min-height:${k==='productos'?80:50}px">${esc(a[k]||'')}</textarea>`:`<input type="text" data-af="${k}" value="${esc(a[k]||'')}">`}</div>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-adel="${i}" style="min-height:34px;padding:4px 12px">Quitar</button></div></div>`).join('')
+   +'<div class="row" style="margin-top:8px"><button class="btn" id="antadd" style="min-height:36px">+ Agregar anterioridad</button></div>';
+}
+$('#objs').addEventListener('input',e=>{const c=e.target.closest('[data-ai]'),k=e.target.dataset.af;if(!c||!k||!S.data?.anterioridades)return;S.data.anterioridades[+c.dataset.ai][k]=e.target.value;if(k==='registro'||k==='solicitud')renderImpLinks()});
+$('#objs').addEventListener('click',e=>{
+  if(e.target.id==='antadd'){S.data=S.data||{};(S.data.anterioridades=S.data.anterioridades||[]).push({});renderAnts();return}
+  const d=e.target.dataset.adel;if(d==null)return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='¿Quitar?';return}
+  S.data.anterioridades.splice(+d,1);renderAnts();renderImpLinks();
+});
+/* the connector's text is structured: parse it here, no Claude call needed */
+function parseFichas(txt){
+  return txt.split(/FICHA MARCANET 2\.0 \(IMPI\)/).slice(1).map(b=>{
+    const g=k=>(b.match(new RegExp('^'+k+':[ \\t]*(.*)$','m'))||[])[1]?.trim()||'';
+    const tram=(b.split(/Oficios y promociones:/)[1]||'').split('\n').map(s=>s.replace(/^-\s*/,'').trim()).filter(s=>s&&!/^=+$/.test(s)&&!/sin datos/i.test(s));
+    const sig=g('Signo').replace(/\s*\([^)]*\)\s*$/,'');
+    return{expediente:g('Expediente'),registro:g('Registro'),signo:sig,clase:g('Clase\\(s\\)'),estatus:g('Estatus'),fecha_presentacion:g('Fecha de presentación'),fecha_registro:g('Fecha de registro'),vigencia:g('Vigencia'),titular:g('Titular'),productos:g('Productos/servicios'),tramites:tram};
+  }).filter(f=>f.expediente||f.registro);
+}
+function notasFicha(f){
+  const n=[],hoy=new Date(),fr=pd(f.fecha_registro),vg=pd(f.vigencia),du=f.tramites.some(t=>/uso/i.test(t));
+  if(vg&&vg<hoy)n.push('Vigencia vencida el '+f.vigencia+': revisar si se renovó.');
+  else if(vg&&(vg-hoy)/864e5<365)n.push('Vence pronto ('+f.vigencia+').');
+  if(fr&&(hoy-fr)/864e5>3*365+90&&!du)n.push('Más de 3 años desde el registro sin declaración de uso visible en Marcanet: posible caducidad.');
+  if(/abandon|cancel|caduc|negad/i.test(f.estatus))n.push('Estatus: '+f.estatus+'; podría no ser obstáculo.');
+  if(!f.registro&&/tr[aá]mite/i.test(f.estatus))n.push('Solicitud en trámite (aún no registrada).');
+  return n.join(' ');
+}
+function applyFichas(fichas){
+  S.data=S.data||{};const list=S.data.anterioridades=[...(S.data.anterioridades||[])],own=$('#f-expediente').value.replace(/\D/g,''),done=[];
+  const nd=s=>String(s||'').replace(/\D/g,'');
+  for(const f of fichas){
+    if(own&&nd(f.expediente)===own){
+      for(const[k,v]of[['titular',f.titular],['signo',f.signo],['clases',f.clase]]){if(v&&!$('#f-'+k).value.trim()){$('#f-'+k).value=v;S.data[k]=v}}
+      Object.assign(S.data,{productos_servicios:f.productos,estatus_expediente:f.estatus});done.push('expediente del oficio');continue;
+    }
+    let i=list.findIndex(a=>(f.registro&&nd(a.registro)===nd(f.registro))||(f.expediente&&nd(a.solicitud)===nd(f.expediente)));
+    if(i<0){list.push({});i=list.length-1}
+    const a=list[i],nota=notasFicha(f);
+    list[i]={...a,signo:a.signo||f.signo,registro:f.registro||a.registro,solicitud:f.expediente||a.solicitud,clase:f.clase||a.clase,titular:f.titular||a.titular,estatus:f.estatus,vigencia:f.vigencia,fecha_presentacion:f.fecha_presentacion,fecha_registro:f.fecha_registro,productos:f.productos||a.productos,tramites:f.tramites.slice(-12).join(' | '),notas:[a.notas,nota].filter(Boolean).join(' '),fuente:'Marcanet 2.0'};
+    done.push(list[i].signo||f.registro||f.expediente);
+  }
+  S.data.datos_confirmados_impi=[...new Set([...(S.data.datos_confirmados_impi||[]),'anterioridades (Marcanet 2.0)'])];
+  renderAnts();renderImpLinks();return done;
 }
 FIELDS.forEach(k=>$('#f-'+k).addEventListener('input',()=>{if(S.data)S.data[k]=$('#f-'+k).value;if(k.startsWith('fecha'))calcPlazos()}));
 
@@ -985,9 +1035,14 @@ $('#impfiles').onchange=async e=>{
 };
 const IMP_FIELDS={expediente:'Expediente',signo:'Signo',tipo_signo:'Tipo de signo',titular:'Titular',clases:'Clase(s)',productos_servicios:'Productos o servicios',fecha_presentacion:'Fecha de presentación',estatus:'Estatus del trámite',apoderado:'Apoderado',registro_internacional:'Registro internacional'};
 $('#impgo').onclick=async()=>{
-  if(!sample)return;
   const txt=$('#imptext').value.trim();
   if(!S.imp.length&&!txt){$('#impst2').textContent='Sube una captura o pega el texto de la ficha.';return}
+  if(!S.imp.length&&/FICHA MARCANET 2\.0/.test(txt)){
+    const fichas=parseFichas(txt);
+    if(fichas.length){const done=applyFichas(fichas);$('#imptext').value='';$('#impsug').innerHTML='';
+      $('#impst2').textContent=`Listo: se llenaron ${done.length} ficha(s) (${done.join(', ')}). Revisa los cuadros de cada anterioridad arriba.`;$('#antbox')?.scrollIntoView({behavior:'smooth'});return}
+  }
+  if(!sample){$('#impst2').textContent='Para leer capturas abre el portal en claude.ai.';return}
   const b=$('#impgo');b.disabled=true;$('#impst2').textContent='Leyendo la ficha…';
   const d=datos();
   const prompt=`Eres un abogado de marcas en México. ${S.imp.length?'Las imágenes son capturas de la consulta pública de expedientes del IMPI u otra base oficial (Marcanet, TMview, Global Brand Database o Madrid Monitor).':''}${txt?' Abajo va el texto copiado de esa ficha.':''}
@@ -1337,7 +1392,7 @@ async function buildDocx(txt,font,img){
   z.file('word/document.xml',docXml(txt,font));DIMG=null;
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
-window.__buildDocx=buildDocx;
+window.__buildDocx=buildDocx;window.__fillForm=d=>{S.data=d;fillForm(d)};
 
 /* ---------- step 3 actions ---------- */
 function curText(){if(!$('#editor').hidden&&S.cur){S.docs[S.cur]=$('#editor').value}return S.docs[S.cur]||''}
