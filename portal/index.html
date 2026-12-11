@@ -311,7 +311,14 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 
  <div class="card" id="b-c3" hidden>
   <h2><span class="n">3</span>Fichas de los antecedentes relevantes</h2>
-  <p class="sub">Para cada antecedente marcado, sube la captura de su ficha en Marcanet o llena los datos. Así puedo ver vigencia, uso y posibles vías de ataque.</p>
+  <p class="sub">Para cada antecedente marcado necesito su ficha de Marcanet: vigencia, declaración de uso, productos y posibles vías de ataque.</p>
+  <div class="imp" style="margin-top:0">
+   <h3 style="font-size:16px;margin:0 0 6px">Con el Conector Marcanet 2.0 (todas de un jalón)</h3>
+   <p class="st" style="margin:0 0 8px">1) Copia los números. 2) En el Conector, sección "Oficio: expediente y anterioridades": pega → Traer fichas → Copiar todas para AVA. 3) Pégalas aquí y presiona "Llenar fichas".</p>
+   <div class="row" style="margin-top:0"><button class="btn p" id="b-cpnums">Copiar números para el Conector</button><span class="st" id="b-nums"></span></div>
+   <textarea id="b-fichatext" placeholder="Pega aquí las fichas que copiaste del Conector…" style="min-height:70px;margin-top:10px"></textarea>
+   <div class="row"><button class="btn p" id="b-fill">Llenar fichas</button><span class="st" id="b-fillst"></span></div>
+  </div>
   <div id="b-fichas"></div>
   <div class="row"><button class="btn p" id="b-go4">Preparar informe</button><div class="chips"><label><input type="checkbox" id="b-rev" checked> Revisión independiente</label></div><span class="st" id="b-st4"></span></div>
  </div>
@@ -1399,7 +1406,7 @@ async function buildDocx(txt,font,img){
   z.file('word/document.xml',docXml(txt,font));DIMG=null;
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
-window.__buildDocx=buildDocx;window.__fillForm=d=>{S.data=d;fillForm(d)};window.__cropSigno=b=>cropSigno(b);
+window.__buildDocx=buildDocx;window.__fillForm=d=>{S.data=d;fillForm(d)};window.__cropSigno=b=>cropSigno(b);window.__bTest=res=>{B.res=res;B.fichas={};res.forEach(x=>B.fichas[x.id]={titular:x.titular,clase:x.clase});renderFichas()};
 
 /* ---------- step 3 actions ---------- */
 function curText(){if(!$('#editor').hidden&&S.cur){S.docs[S.cur]=$('#editor').value}return S.docs[S.cur]||''}
@@ -1528,11 +1535,36 @@ function renderFichas(){
   $('#b-c3').hidden=false;
   const items=grupos().flatMap(g=>B.res.filter(x=>(x.grupo||'')===g&&B.fichas[x.id]));
   let lastG=null;
-  $('#b-fichas').innerHTML=items.length?items.map(x=>{const f=B.fichas[x.id],g=x.grupo||'',hd=g!==lastG?`<h3 style="font-size:17px;margin:16px 0 0">${esc(gName(g))}</h3>`:'';lastG=g;return`${hd}<div class="imp" data-id="${esc(x.id)}"><h3 style="font-size:16px;margin:0 0 6px">${esc(x.signo)} · ${esc(x.registro||x.expediente)} <span class="tag${x.riesgo==='bajo'?'':' v'}">riesgo ${esc(x.riesgo)}</span></h3>
+  $('#b-fichas').innerHTML=items.length?items.map(x=>{const f=B.fichas[x.id],g=x.grupo||'',hd=g!==lastG?`<h3 style="font-size:17px;margin:16px 0 0">${esc(gName(g))}</h3>`:'';lastG=g;return`${hd}<div class="imp" data-id="${esc(x.id)}"><h3 style="font-size:16px;margin:0 0 6px">${esc(x.signo)} · ${esc(x.registro||x.expediente)} <span class="tag${x.riesgo==='bajo'?'':' v'}">riesgo ${esc(x.riesgo)}</span>${f.fuente?` <span class="tag">✓ ${esc(f.fuente)}</span>`:''}</h3>
    <div class="row" style="margin:0 0 10px"><label class="btn" for="fi-${esc(x.id)}" style="margin:0">Subir captura o PDF de la ficha</label><input type="file" id="fi-${esc(x.id)}" data-up="${esc(x.id)}" accept="application/pdf,image/*" multiple hidden><span class="st" data-st="${esc(x.id)}"></span></div>
    <div class="grid">${FF.map(([k,l,t])=>`<div class="${t==='area'?'full':''}"><label>${l}</label>${t==='sel'?`<select data-f="${k}">${SELS[k].map(o=>`<option ${o===f[k]?'selected':''}>${o}</option>`).join('')}</select>`:t==='area'?`<textarea data-f="${k}" style="min-height:60px">${esc(f[k])}</textarea>`:`<input type="text" data-f="${k}" value="${esc(f[k])}">`}</div>`).join('')}
    <div class="full"><div class="chips"><label><input type="checkbox" data-f="mismo_titular" ${f.mismo_titular?'checked':''}> Es del mismo titular que el cliente o de una empresa relacionada</label></div></div></div></div>`}).join(''):'<p class="st">Sin antecedentes por revisar. Puedes preparar el informe.</p>';
 }
+/* Marcanet 2.0 fichas from the connector, matched to the marked prior marks by registro or expediente */
+const bSel=()=>B.res.filter(x=>B.fichas[x.id]);
+const bNums=()=>[...new Set(bSel().map(x=>{const r=String(x.registro||'').replace(/\D/g,''),e=String(x.expediente||'').replace(/\D/g,'');return r?'Reg. '+r:e?'Exp. '+e:''}).filter(Boolean))];
+$('#b-cpnums').onclick=async()=>{const n=bNums();if(!n.length){$('#b-nums').textContent='No hay antecedentes marcados con número de registro o expediente.';return}
+  try{await navigator.clipboard.writeText(n.join('\n'));$('#b-nums').textContent=`Copiados ${n.length}: ${n.join(' · ')}. Pégalos en el Conector.`}catch{$('#b-nums').textContent='No se pudo copiar: '+n.join(' · ')}};
+$('#b-fill').onclick=()=>{
+  const fichas=parseFichas($('#b-fichatext').value);
+  if(!fichas.length){$('#b-fillst').textContent='No reconozco fichas del Conector en el texto pegado.';return}
+  const nd=s=>String(s||'').replace(/\D/g,''),ok=[],sin=[];
+  for(const f of fichas){
+    const x=bSel().find(x=>(f.registro&&nd(x.registro)===nd(f.registro))||(f.expediente&&nd(x.expediente)===nd(f.expediente))||(f.registro&&nd(x.expediente)===nd(f.registro)));
+    if(!x){sin.push(f.signo||f.registro||f.expediente);continue}
+    const fi=B.fichas[x.id],tr=f.tramites.join(' | ');
+    Object.assign(fi,{titular:f.titular||fi.titular,clase:f.clase||fi.clase,fecha_presentacion:f.fecha_presentacion,fecha_registro:f.fecha_registro,vigencia:f.vigencia,estatus:f.estatus||fi.estatus,productos:f.productos||fi.productos});
+    if(/declaraci[oó]n de uso/i.test(tr))fi.dou='Presentada';
+    else{const fr=pd(f.fecha_registro);if(fr&&(Date.now()-fr)/864e5<3*365)fi.dou='Aún no le corresponde';}
+    if(/renovaci/i.test(tr))fi.renovacion='Renovada';
+    else{const vg=pd(f.vigencia),fr=pd(f.fecha_registro);if(fr&&vg&&(vg-fr)/864e5<10.5*365)fi.renovacion='Aún no le corresponde'}
+    const nota=notasFicha(f);if(nota&&!(fi.notas||'').includes(nota))fi.notas=[fi.notas,'Marcanet 2.0: '+nota].filter(Boolean).join(' ');
+    if(f.tramites.length&&!(fi.notas||'').includes('Trámites:'))fi.notas=[fi.notas,'Trámites: '+f.tramites.slice(-8).join(' | ')].filter(Boolean).join('\n');
+    fi.fuente='Marcanet 2.0';ok.push(x.signo||x.registro||x.expediente);
+  }
+  bSave();renderFichas();$('#b-fichatext').value='';
+  $('#b-fillst').textContent=(ok.length?`Listo: se llenaron ${ok.length} ficha(s) (${ok.join(', ')}). Revisa los datos abajo.`:'Ninguna ficha coincidió con los antecedentes marcados.')+(sin.length?` No coincidieron: ${sin.join(', ')}.`:'');
+};
 $('#b-fichas').addEventListener('input',e=>{const box=e.target.closest('[data-id]'),k=e.target.dataset.f;if(!box||!k)return;B.fichas[box.dataset.id][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;bSave()});
 $('#b-fichas').addEventListener('change',async e=>{
   const id=e.target.dataset.up;if(!id)return;const st=document.querySelector(`[data-st="${CSS.escape(id)}"]`);
