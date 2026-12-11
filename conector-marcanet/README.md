@@ -12,11 +12,11 @@ Extensión para Chrome o Edge que consulta **Marcanet 2.0 (IMPI)** directamente 
 1. Abre `chrome://extensions` (en Edge: `edge://extensions`).
 2. Activa el **Modo de desarrollador**.
 3. Haz clic en **Cargar descomprimida** y elige esta carpeta (`conector-marcanet`).
-4. Fija el ícono en la barra. Al hacer clic se abre el conector en una pestaña.
+4. Fija el ícono en la barra. Al hacer clic se abre una **ventanita** bajo el ícono para traer fichas por número; su enlace "Abrir el Conector completo" abre la búsqueda por denominación en una pestaña.
 
 ## Uso con AVA IA
 - **Búsqueda de viabilidad:** busca, deja marcados los antecedentes relevantes, **Copiar marcados para AVA** y pégalo en AVA IA → Búsqueda → "pega aquí el texto de los resultados".
-- **Oficios (expediente y todas las anterioridades de un jalón):** en AVA IA → Oficios, después de leer el oficio, botón **Copiar números para el Conector**. En el Conector, sección **"Oficio: expediente y anterioridades"**: pega, **Traer fichas** (busca por número de expediente o de registro) y **Copiar todas para AVA**. Pégalas en AVA IA → "Completar con la base del IMPI" → **Leer ficha del IMPI**: el portal propone titular, clases, productos, estatus y vigencia del expediente y de cada anterioridad, con notas para la estrategia (por ejemplo, posible caducidad).
+- **Oficios (expediente y todas las anterioridades de un jalón):** en AVA IA → Oficios, después de leer el oficio, botón **Copiar números para el Conector**. Haz clic en el ícono del Conector: en la ventanita, **Pegar números** y **Traer fichas y copiar** (busca por número de expediente o de registro y las copia solas). Lo mismo sirve en Búsqueda, paso 3, para los posibles obstáculos. Pégalas en AVA IA → "Completar con la base del IMPI" → **Leer ficha del IMPI**: el portal propone titular, clases, productos, estatus y vigencia del expediente y de cada anterioridad, con notas para la estrategia (por ejemplo, posible caducidad).
 - **Fichas sueltas:** botón **Ficha** → **Copiar ficha para AVA** y pégala en AVA IA → Nuevo oficio → "Completar con la base del IMPI".
 
 ## Importante
