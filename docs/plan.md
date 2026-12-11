@@ -17,14 +17,14 @@
 |---|---|---|
 | 1. Base del portal | Interfaz tipo portal; Oficios, Búsqueda, Clasificación, Consultas; estilos por módulo; perfil del despacho | ✅ Hecha |
 | 2. Clientes y roles | Directorio de clientes frecuentes; roles (administrador, socio/revisor, asociado, asistente); flujo de visto bueno (borrador → en revisión → con cambios → aprobado) y bitácora | Siguiente |
-| 3. Contratos | Cotitularidad, cesión, licencia, distribución y más; banco de cláusulas; datos del cliente precargados; machotes propios del usuario | Pendiente |
-| 4. Cotizaciones | Honorarios + derechos del IMPI, IVA y tipo de cambio; conectadas a los reportes | Pendiente |
-| 5. Reportes de concesión | Del título de registro al reporte, con vigencia y declaración de uso; **traducción al inglés del título** para clientes que no hablan español, como traducción de cortesía, sin sellos ni logotipos oficiales del IMPI | Pendiente |
-| 6. Cartas frecuentes | Consentimiento o coexistencia, requerimiento, poderes, instrucciones a corresponsales | Pendiente |
-| 7. Revisión de contratos | Contratos de terceros: puntos de PI con semáforo de riesgo y redacción alternativa | Pendiente |
-| 8. Memos y noticias | De la publicación en el DOF al memo para clientes, con sugerencia de destinatarios | Pendiente |
+| 3. Contratos | Cotitularidad, cesión, licencia, distribución y más; banco de cláusulas; datos del cliente precargados; machotes propios del usuario | ✅ Hecha (guía base de cotitularidad, cesión, licencia, obra por encargo, colaboración y coexistencia; español, inglés o doble columna). Falta: datos de clientes precargados (fase 2) |
+| 4. Cotizaciones | Honorarios + derechos del IMPI, IVA y tipo de cambio; conectadas a los reportes | ✅ Hecha |
+| 5. Reportes de concesión | Del título de registro al reporte, con vigencia y declaración de uso; **traducción al inglés del título** para clientes que no hablan español, como traducción de cortesía, sin sellos ni logotipos oficiales del IMPI | ✅ Hecha |
+| 6. Cartas frecuentes | Consentimiento o coexistencia, requerimiento, poderes, instrucciones a corresponsales | ✅ Hecha |
+| 7. Revisión de contratos | Contratos de terceros: puntos de PI con semáforo de riesgo y redacción alternativa | ✅ Hecha |
+| 8. Memos y noticias | De la publicación en el DOF al memo para clientes, con sugerencia de destinatarios | ✅ Hecha |
 | 9. Asistente AVA | Chat que consulta clientes y expedientes, además de PI y derecho | Pendiente |
-| 10. Marcanet 2.0 | Extensión de navegador "Enviar a AVA" y solicitud de acceso a datos al IMPI | Pendiente |
+| 10. Marcanet 2.0 | Extensión de navegador "Enviar a AVA" y solicitud de acceso a datos al IMPI | 🟡 Extensión hecha (conector-marcanet); falta envío directo al portal |
 | 11. Extras | Agenda de plazos, vigilancia de la Gaceta | Pendiente |
 
 ## Roles y visto bueno (fase 2)

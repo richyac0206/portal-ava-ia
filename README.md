@@ -93,7 +93,7 @@ También funciona en tema oscuro ([captura](docs/capturas/inicio-oscuro.png)) y 
 
 ## Hoja de ruta
 
-Ver [`docs/plan.md`](docs/plan.md). Siguen: clientes y flujo de visto bueno, generador de contratos con banco de cláusulas, cotizaciones, reportes de concesión, cartas frecuentes, revisión de contratos de terceros, memos a partir de publicaciones del DOF, asistente con acceso al directorio de clientes y conexión con Marcanet 2.0.
+Ver [`docs/plan.md`](docs/plan.md). Ya funcionan: Oficios, Búsqueda, Clasificación, Consultas, **Contratos**, **Reportes de concesión con traducción al inglés del título**, **Cartas frecuentes**, **Cotizaciones**, **Memos y noticias** y **Revisión de contratos de terceros**, cada uno con guía base y estilos propios del usuario, más el conector de Marcanet 2.0. Siguen: directorio de clientes, roles y visto bueno, asistente con acceso a clientes y envío directo de Marcanet 2.0 al portal.
 
 ## Aviso
 
