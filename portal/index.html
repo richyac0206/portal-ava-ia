@@ -946,6 +946,7 @@ const PROX={
 const HEADS={inicio:['Inicio','Tu portal de trabajo en propiedad intelectual.'],despacho:['Perfil del despacho','Los datos de tu despacho que se usan en los escritos.'],nuevo:['Del oficio al reporte','Toma una foto del oficio del IMPI u OMPI y obtén el reporte para tu cliente o la contestación, con tu propio estilo y listo en Word.'],busqueda:['Búsqueda de viabilidad','Describe el signo, sube los resultados de Marcanet por clase y obtén el informe de riesgos y estrategia, listo en Word.'],clasif:['Clasificación de productos y servicios','Clases de Niza y redacción aceptable para el IMPI, con la lista complementaria y los criterios que tú cargues.'],consultas:['Consultas','Pregunta sobre propiedad intelectual o derecho en general; adjunta documentos si hace falta.'],estilos:['Tu estilo de redacción','Sube tus reportes y escritos para que cada documento salga con tu estructura, tus fórmulas y tu tono.'],ayuda:['Cómo funciona','Los pasos del asistente, qué se guarda y qué debes verificar siempre.']};
 for(const[k,m]of Object.entries(DM))HEADS[k]=[m.t,m.p];
 function show(v){
+  if(v==='prueba'){v='oficios';setTimeout(()=>oficioPrueba(),0)}
   const px=v.startsWith('p-')?PROX[v.slice(2)]:null;
   if(!px&&(!views.includes(v)||v==='prox'))v='inicio';
   const base=px?'prox':v;
@@ -1059,6 +1060,26 @@ $('#files').onchange=e=>{takeFiles([...e.target.files]);e.target.value=''};
 const dz=$('#drop');
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');takeFiles([...e.dataTransfer.files])};
+
+/* #prueba: loads a fictitious oficio, to check the whole flow without client data */
+async function oficioPrueba(){
+  if(S.pages.length)return;
+  const cv=document.createElement('canvas');cv.width=1700;cv.height=2200;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,1700,2200);c.fillStyle='#111';let y=140;
+  const par=(t,f='34px Arial',gap=26)=>{c.font=f;let l='';for(const w of t.split(' ')){if(c.measureText(l+w).width>1440){c.fillText(l,130,y);y+=46;l=''}l+=w+' '}c.fillText(l,130,y);y+=46+gap};
+  par('DOCUMENTO FICTICIO PARA PRUEBAS. SIN VALOR LEGAL.','bold 30px Arial');
+  par('INSTITUTO MEXICANO DE LA PROPIEDAD INDUSTRIAL','bold 38px Arial',0);par('DIRECCIÓN DIVISIONAL DE MARCAS','bold 34px Arial',0);par('COORDINACIÓN DEPARTAMENTAL DE EXAMEN DE MARCAS','bold 34px Arial');
+  par('Expediente de marca: 9999901.   Signo: SOLARIA (Y DISEÑO).   Clase: 30.',undefined,0);par('Solicitante: ALIMENTOS DEMOSTRACIÓN (empresa ficticia).',undefined,0);par('Folio de salida: 20260000001.   Asunto: Se comunica impedimento legal y anterioridad.',undefined,0);par('Ciudad de México, a 5 de octubre de 2026.');
+  par('Productos solicitados: café, té, cacao, galletas y pan.');
+  par('En relación con la solicitud citada al rubro, se comunica que, practicado el examen a que se refiere el artículo 225 de la Ley Federal de Protección a la Propiedad Industrial, se encontró lo siguiente:');
+  par('1. El signo propuesto a registro incurre en la prohibición prevista en la fracción XVIII del artículo 173 de la Ley Federal de Protección a la Propiedad Industrial, por ser semejante en grado de confusión con el registro de marca 9999902 SOLARIS, clase 30, propiedad de COMERCIALIZADORA DE PRUEBA (empresa ficticia), que ampara: pastas alimenticias y harinas, toda vez que comparten el elemento SOLARI y amparan productos similares.');
+  par('2. El signo incurre en la prohibición prevista en la fracción IV del artículo 173 de la citada Ley, por considerarse descriptivo, ya que el elemento SOLARIA evoca productos secados al sol.');
+  par('Por lo anterior, con fundamento en los artículos 225 y 226 de la Ley Federal de Protección a la Propiedad Industrial, se le concede un plazo de dos meses, contado a partir de la notificación del presente, para que manifieste lo que a su derecho convenga, apercibido que de no hacerlo se tendrá por abandonada la solicitud.');
+  par('ATENTAMENTE. EL COORDINADOR DEPARTAMENTAL (nombre ficticio).','bold 34px Arial');
+  S.pages.push({blob:await toBlob(cv),canvas:cv,name:'oficio-prueba'});renderThumbs();
+  document.querySelector('input[name=kind][value=contestacion]')?.click();
+}
+
 
 /* Pages are split in halves when room allows, so small print survives the ~1.2 MP downsizing. */
 async function imagesForClaude(){
@@ -1434,7 +1455,7 @@ ${tarea}
 ${omp?'ORIGEN: designación de México en un registro internacional (Protocolo de Madrid, vía OMPI). Aplica sus reglas: notificación conforme al Protocolo de Madrid, división por clases, destinatario habitual un corresponsal extranjero.':'ORIGEN: solicitud nacional ante el IMPI.'}
 ${imgNote()} Úsalas para citas textuales exactas.
 
-${(d.anterioridades||[]).some(a=>a.productos||a.estatus||a.vigencia)?'Las anterioridades traen datos de la base del IMPI (Marcanet 2.0): productos, estatus, vigencia, fechas y notas. Úsalos en el análisis de cada objeción y en la estrategia (comparación de productos, limitación, carta de consentimiento o coexistencia con el titular, caducidad por falta de uso o de declaración de uso, nulidad, solicitud abandonada) y di que provienen de la consulta a Marcanet 2.0.\n\n':''}DATOS DEL OFICIO (revisados por el abogado):
+${(d.anterioridades||[]).some(a=>a.fuente)?'Las anterioridades marcadas con "fuente" traen datos de la base del IMPI (Marcanet 2.0): productos, estatus, vigencia, fechas y notas. Úsalos en el análisis de cada objeción y en la estrategia (comparación de productos, limitación, carta de consentimiento o coexistencia con el titular, caducidad por falta de uso o de declaración de uso, nulidad, solicitud abandonada) y di que provienen de la consulta a Marcanet 2.0.\n\n':''}DATOS DEL OFICIO (revisados por el abogado):
 ${JSON.stringify(d,null,1)}
 
 PLAZOS: ${plazoTexto()}
@@ -1458,7 +1479,9 @@ El entregable es: ${kind==='reporte'?'un reporte de oficio (correo al cliente) c
 Fecha de notificación indicada por el usuario: ${$('#f-fecha_notificacion').value||'no indicada'}. Regla de plazo: dos meses desde la notificación, prórroga de dos meses adicionales; sujeto a verificación por días inhábiles.
 Verifica y corrige: datos del expediente, folio, signo, titular, clases y fechas contra el oficio; cálculo del plazo; que cada objeción del oficio esté atendida; que los artículos y criterios citados existan y sean aplicables (si dudas de uno, no lo borres: márcalo [VERIFICAR: motivo]); residuos de otros casos (signo, titular o expediente ajenos); contradicciones entre capítulos; nombre correcto de la ley ("Ley Federal de Protección a la Propiedad Industrial"); productos vs servicios según la clase; petitorios numerados sin saltos; trato consistente; erratas; que no haya tarifas, tesis o artículos inventados;${kind==='contestacion'?' que los marcadores [[TESIS número]] queden tal cual, solos en su línea (la app los cambia por la transcripción literal ya cotejada; no los sustituyas ni los marques como dudosos, y solo quita uno si no es pertinente al argumento);':''} que respete el formato de marcado.
 No reescribas el documento. Responde SOLO con JSON: {"correcciones":[{"buscar":"fragmento EXACTO del entregable, corto y único (de 3 a 25 palabras)","poner":"el mismo fragmento ya corregido","motivo":"qué se corrigió y por qué, breve"}],"verificar":["lo que el abogado debe confirmar"]}
-Máximo 15 correcciones y 8 puntos por verificar. Si no hay errores, deja las listas vacías.
+Corrige SOLO errores reales y objetivos: datos que no coinciden con el oficio, conteos equivocados, nombres de leyes, contradicciones, restos de otro asunto, erratas, o hechos y consultas afirmados sin sustento en los datos. Cada corrección debe cambiar el texto.
+NO incluyas entradas "sin cambio" ni comprobaciones que salieron bien. NO toques las fórmulas del despacho: la frase del pago de aprovechamientos, el fundamento de la oportunidad, los petitorios, la firma ni "En la fecha de su presentación". NO cambies argumentos, estilo ni marcadores entre corchetes.
+Máximo 12 correcciones y 6 puntos por verificar. Si no hay errores, deja las listas vacías.
 
 ENTREGABLE A REVISAR:
 ${draft}`;
@@ -1510,7 +1533,7 @@ TEMAS DISPONIBLES (número de sección de la guía): 1 anterioridad, defensa de 
 TESIS DISPONIBLES (registro | rubro | uso):
 ${TESIS.map(t=>`${t.reg} | ${t.rubro.slice(0,110)} | ${t.uso}`).join('\n')}
 
-Reglas: entre 1 y 6 capítulos; cada objeción del oficio queda atendida; requisitos de forma primero, luego impedimentos, luego anterioridades. Para una anterioridad de fondo usa dos capítulos: uno con el análisis fonético, gráfico, conceptual y de productos, y otro con la coexistencia de registros. Las vías directas (sección 2) solo si los datos o las indicaciones las apoyan. De 0 a 5 tesis por capítulo, solo pertinentes y sin repetir una tesis entre capítulos.
+Reglas: entre 1 y 6 capítulos; cada objeción del oficio queda atendida; requisitos de forma primero, luego impedimentos, luego anterioridades. Para una anterioridad de fondo usa dos capítulos: uno con el análisis fonético, gráfico, conceptual y de productos, y otro con la coexistencia de registros. Las vías directas (sección 2) solo si los datos o las indicaciones las apoyan. No planees reservas, solicitudes de plazo ni temas sobre datos que faltan. De 0 a 5 tesis por capítulo, solo pertinentes y sin repetir una tesis entre capítulos.
 Títulos al estilo: "De la inoperancia de la fracción XVIII del artículo 173 de la Ley Federal de Protección a la Propiedad Industrial, toda vez que no existe semejanza en grado de confusión". Sin numeración.
 Responde SOLO con JSON: {"capitulos":[{"titulo":"","enfoque":"qué debe argumentar, en 2 o 3 frases concretas del caso","secciones":[1],"tesis":["174326"]}]}`;
   try{
@@ -1587,6 +1610,11 @@ Responde EXACTAMENTE así: la apertura, una línea que diga <<<ARGUMENTOS>>>, y 
   const[ini,fin]=t.split(/<<<ARGUMENTOS>>>/);
   return{ini:ini?.trim().length>300?ini.trim():b.ini,fin:/petitori|PRIMERO/i.test(fin||'')?fin.trim():b.fin};
 }
+function marcanetNota(d){
+  const con=(d.anterioridades||[]).filter(a=>a.fuente).map(a=>a.registro||a.solicitud||a.signo);
+  return con.length?`CONSULTA A MARCANET 2.0: sí se consultaron ${con.join(', ')}; sus datos de productos, estatus y vigencia vienen de ahí: úsalos y dilo. De las demás marcas no afirmes consulta alguna.`
+   :'CONSULTA A MARCANET 2.0: NO se hizo. No digas ni sugieras que se consultó Marcanet ni cites datos como obtenidos de ahí; los datos de las anterioridades vienen del propio oficio ("según señala el oficio que se contesta").';
+}
 async function capCont(d,caps,i,onText){
   const c=caps[i],sec=[...new Set([...(c.secciones.length?c.secciones:[1]),9,10])].map(n=>GUIA_SEC[n]).filter(Boolean).join('\n\n');
   const t=await pide(`Eres un abogado senior de marcas en México y representas al solicitante. Redacta SOLO el capítulo ${ROM[i]} de una CONTESTACIÓN DE OFICIO al IMPI (escrito formal, primera persona del apoderado, trato "ese H. Instituto").
@@ -1596,7 +1624,8 @@ No escribas proemio, petitorios, firma ni otros capítulos. Los demás capítulo
 EXTENSIÓN: completa y a fondo, de 700 a 1,500 palabras; si es un requisito de forma o una vía directa, lo necesario.
 
 ${casoTxt(d)}
-${(d.anterioridades||[]).some(a=>a.productos||a.estatus||a.vigencia)?'Los datos de productos, estatus y vigencia de las anterioridades provienen de la consulta a Marcanet 2.0: úsalos y dilo.\n':''}
+${marcanetNota(d)}
+NO DEBILITES EL ESCRITO: no anuncies escritos futuros, no hagas reservas ni digas que falta verificar algo, no admitas que el oficio pudiera tener razón salvo con la fórmula "suponiendo sin conceder". No afirmes consultas, usos, ventas, sitios web ni pruebas que no estén en los datos; si un dato ayudaría, deja solo el marcador [DATO: qué falta].
 CÓMO ARGUMENTA EL DESPACHO (guía):
 ${sec}
 
@@ -1645,6 +1674,7 @@ async function revisa(k){
     let doc=S.docs[k];const obs=[];
     for(const c of [].concat(j?.correcciones??[]).slice(0,25)){
       const a=String(c?.buscar||''),b=String(c?.poner??'');
+      if(a===b||/^sin (cambio|error)|\bsin cambios?\b|se conserva|correcto\.?$/i.test(c?.motivo||'')||/aprovechamiento|fecha de su presentación|P\.P\. de|PRIMERO\.|SEGUNDO\.|TERCERO\./i.test(a))continue;
       if(a.length>2&&a!==b&&!/\[\[TESIS/.test(a)&&doc.split(a).length===2){doc=doc.replace(a,()=>b);obs.push('[CORREGIDO] '+(c.motivo||`“${a}” por “${b}”`))}
       else if(c?.motivo)obs.push('[VERIFICAR] '+c.motivo);
     }
