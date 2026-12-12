@@ -260,7 +260,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
    <div class="chips"><button class="btn" id="gc-g">Guía por tipo</button><button class="btn" id="gc-t">Tesis</button><span class="st" id="gc-st"></span></div>
    <div id="gc-box" style="max-height:60vh;overflow:auto;margin-top:10px"></div>
   </details>
-  <div class="row"><button class="btn p" id="redactar">Redactar</button><button class="btn" id="stop" hidden>Detener</button><span class="st" id="st2"></span></div>
+  <div class="row"><button class="btn p" id="red-c">Redactar contestación</button><button class="btn p" id="red-r">Redactar reporte</button><button class="btn" id="stop" hidden>Detener</button><button class="btn" id="falta" hidden>Completar lo que faltó</button><span class="st" id="st2" role="status"></span></div>
  </div>
 
  <div class="card" id="c3" hidden>
@@ -1015,7 +1015,7 @@ function renderWork(){
   $('#i-work').innerHTML=Object.keys(WL).map(k=>`<div><b>${(w[k]||0).toLocaleString('es-MX')}</b><span>${esc(WL[k])}</span></div>`).join('');
 }
 renderWork();
-const errMsg=e=>({not_granted:'No se dio permiso para usar Claude en esta página.',rate_limited:'Se alcanzó un límite de uso. Intenta de nuevo en unos minutos.',session_expired:'Tu sesión expiró. Vuelve a iniciar sesión en Claude.',image_rejected:'Una imagen no se pudo leer. Prueba con otra foto o el PDF.',prompt_too_large:'El contenido es demasiado largo. Sube menos páginas o menos archivos.',refused:'Claude no pudo procesar este contenido.',invalid_json:'La lectura no salió en el formato esperado. Intenta de nuevo.',images_unavailable:'Esta vista no permite enviar imágenes.',cancelled:'Detenido.'}[e?.code]||'Algo falló al consultar a Claude. Intenta de nuevo.');
+const errMsg=e=>({not_granted:'No se dio permiso para usar Claude en esta página.',rate_limited:'Se alcanzó un límite de uso. Intenta de nuevo en unos minutos.',session_expired:'Tu sesión expiró. Vuelve a iniciar sesión en Claude.',image_rejected:'Una imagen no se pudo leer. Prueba con otra foto o el PDF.',prompt_too_large:'El contenido es demasiado largo. Sube menos páginas o menos archivos.',refused:'Claude no pudo procesar este contenido.',invalid_json:'La lectura no salió en el formato esperado. Intenta de nuevo.',images_unavailable:'Esta vista no permite enviar imágenes.',cancelled:'Detenido.',sampling_disabled:'Claude no está disponible para esta cuenta.',upstream_error:'Se interrumpió la conexión con Claude. Intenta de nuevo.',empty_completion:'Claude no devolvió texto. Intenta de nuevo.'}[e?.code]||`Algo falló al consultar a Claude. Intenta de nuevo.${e?.code||e?.message?` (${e.code||e.message})`:''}`);
 
 /* ---------- image capture ---------- */
 function toBlob(cv,q=.88){return new Promise(r=>cv.toBlob(r,'image/jpeg',q))}
@@ -1094,7 +1094,7 @@ Responde SOLO con un objeto JSON con esta forma exacta:
   try{
     const d=await sample.json(prompt,{images:await imagesForClaude(),modelTier:'default'});
     if(!d||typeof d!=='object')throw{code:'invalid_json'};
-    S.data=d;fillForm(d);$('#c2').hidden=false;$('#st1').textContent='Listo.';$('#c2').scrollIntoView({behavior:'smooth'});
+    S.data=d;S.docs={};S.obs={};CONT=null;$('#c3').hidden=true;$('#falta').hidden=true;$('#st2').textContent='';fillForm(d);$('#c2').hidden=false;$('#st1').textContent='Listo.';$('#c2').scrollIntoView({behavior:'smooth'});
   }catch(e){$('#st1').textContent=errMsg(e)}
   b.disabled=false;
 };
@@ -1453,17 +1453,12 @@ ${FORMATO}
 RECUERDA: ${QUE}`;
 }
 function promptReview(kind,draft){
-  return`Eres un REVISOR INDEPENDIENTE, abogado senior de marcas en México. No participaste en la redacción. Tienes solo el oficio (imágenes adjuntas; ${imgNote()}) y el entregable: ${kind==='reporte'?'un reporte de oficio (correo al cliente) con notas internas':'una contestación de oficio al IMPI'}.
+  return`Eres un REVISOR INDEPENDIENTE, abogado senior de marcas en México. No participaste en la redacción. Tienes los datos del oficio ya revisados por el abogado: ${JSON.stringify(datos())}
+El entregable es: ${kind==='reporte'?'un reporte de oficio (correo al cliente) con notas internas':'una contestación de oficio al IMPI'}.
 Fecha de notificación indicada por el usuario: ${$('#f-fecha_notificacion').value||'no indicada'}. Regla de plazo: dos meses desde la notificación, prórroga de dos meses adicionales; sujeto a verificación por días inhábiles.
-Verifica y corrige: datos del expediente, folio, signo, titular, clases y fechas contra el oficio; cálculo del plazo; que cada objeción del oficio esté atendida; que los artículos y criterios citados existan y sean aplicables (si dudas de uno, no lo borres: márcalo [VERIFICAR: motivo]); residuos de otros casos; nombre correcto de la ley ("Ley Federal de Protección a la Propiedad Industrial"); productos vs servicios según la clase; petitorios numerados sin saltos; trato consistente; erratas; que no haya tarifas, tesis o artículos inventados;${kind==='contestacion'?' que los marcadores [[TESIS número]] queden tal cual, solos en su línea (la app los cambia por la transcripción literal ya cotejada; no los sustituyas ni los marques como dudosos, y solo quita uno si no es pertinente al argumento);':''} que respete el formato de marcado.
-${FORMATO.replace('Devuelve solo el documento, sin comentarios antes ni después.','')}
-Responde EXACTAMENTE con esta estructura:
-<<<DOCUMENTO>>>
-(el documento completo ya corregido, con el mismo marcado)
-<<<OBSERVACIONES>>>
-- [CORREGIDO] qué cambiaste y por qué
-- [VERIFICAR] lo que no pudiste confirmar
-(máximo 12 observaciones)
+Verifica y corrige: datos del expediente, folio, signo, titular, clases y fechas contra el oficio; cálculo del plazo; que cada objeción del oficio esté atendida; que los artículos y criterios citados existan y sean aplicables (si dudas de uno, no lo borres: márcalo [VERIFICAR: motivo]); residuos de otros casos (signo, titular o expediente ajenos); contradicciones entre capítulos; nombre correcto de la ley ("Ley Federal de Protección a la Propiedad Industrial"); productos vs servicios según la clase; petitorios numerados sin saltos; trato consistente; erratas; que no haya tarifas, tesis o artículos inventados;${kind==='contestacion'?' que los marcadores [[TESIS número]] queden tal cual, solos en su línea (la app los cambia por la transcripción literal ya cotejada; no los sustituyas ni los marques como dudosos, y solo quita uno si no es pertinente al argumento);':''} que respete el formato de marcado.
+No reescribas el documento. Responde SOLO con JSON: {"correcciones":[{"buscar":"fragmento EXACTO del entregable, corto y único (de 3 a 25 palabras)","poner":"el mismo fragmento ya corregido","motivo":"qué se corrigió y por qué, breve"}],"verificar":["lo que el abogado debe confirmar"]}
+Máximo 15 correcciones y 8 puntos por verificar. Si no hay errores, deja las listas vacías.
 
 ENTREGABLE A REVISAR:
 ${draft}`;
@@ -1479,44 +1474,219 @@ $('#gcont').ontoggle=()=>{if($('#gcont').open&&!$('#gc-box').innerHTML)verGuia(f
 $('#gc-box').onclick=async e=>{const r=e.target.dataset?.ct;if(!r)return;try{await navigator.clipboard.writeText(tesisTxt(tesisDe(r)).replace(/^> /gm,'').replace(/\*\*/g,''));$('#gc-st').textContent=`Tesis ${r} copiada.`}catch{$('#gc-st').textContent='No se pudo copiar; selecciona el texto.'}};
 const LABEL={reporte:'Reporte',contestacion:'Contestación'};
 $('#stop').onclick=()=>ctl?.abort();
-$('#redactar').onclick=async()=>{
-  if(!sample)return;
-  const kind=radio('kind');
-  if(kind!=='contestacion'&&!radio('lang')){$('#st2').textContent='Elige el idioma del reporte en el paso 1.';$('#lang').scrollIntoView({behavior:'smooth',block:'center'});return}
-  const kinds=kind==='ambos'?['reporte','contestacion']:[kind];
-  const b=$('#redactar');b.disabled=true;$('#stop').hidden=false;$('#c3').hidden=false;$('#obsbox').hidden=true;
-  S.docs={};S.obs={};S.kinds=kinds;renderDocTabs(kinds);
-  const imgs=await imagesForClaude();
+
+/* One short call. If the strong model fails or gets cut, ask once more with the everyday model; never loops. */
+async function pide(prompt,o={}){
+  const base={signal:ctl.signal,cache:false,...(o.images?.length?{images:o.images}:{}),...(o.onText?{onText:o.onText}:{})};
+  const corto=r=>r.truncated&&!o.parcial;
+  let primero=null;
+  try{const r=await sample(prompt,{...base,modelTier:o.tier||'complex',effort:'medium'});if(!corto(r))return r.text;primero=r.text}
+  catch(e){if(['cancelled','not_granted','session_expired','sampling_disabled','rate_limited','prompt_too_large'].includes(e?.code))throw e;if(['image_rejected','images_unavailable'].includes(e?.code))delete base.images}
+  try{const r=await sample(prompt,{...base,modelTier:'default',effort:'low'});return r.text}
+  catch(e){if(primero&&e?.code!=='cancelled')return primero;throw e}
+}
+
+/* ---------- contestación, built chapter by chapter: each call is short, and one failure never loses the rest ---------- */
+const GUIA_SEC=Object.fromEntries(GUIA_CONT.split(/\n(?=\d+\. )/).map(s=>[(/^(\d+)\. /.exec(s)||[])[1],s.trim()]).filter(x=>x[0]));
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+let CONT=null;
+const casoTxt=d=>`DATOS DEL OFICIO (revisados por el abogado):
+${JSON.stringify(d,null,1)}
+
+PLAZOS: ${plazoTexto()}
+
+INDICACIONES DEL ABOGADO: ${$('#indic').value.trim()||'(ninguna)'}`;
+function planBase(d){
+  const sec=t=>/oposici/i.test(t)?[7]:/XIII|nombre de persona/i.test(t)?[5]:/\bXV\b|engañ/i.test(t)?[6]:/descript|distintiv|\bIV\b|\bVI\b/i.test(t)?[4]:/duplic/i.test(t)?[3]:/anterior|XVIII|semejan/i.test(t)?[1,2]:[8];
+  const tes=n=>[...new Set(n.flatMap(k=>[...(GUIA_SEC[k]||'').matchAll(/\[\[TESIS (\d+)\]\]/g)].map(m=>m[1])))].slice(0,6);
+  const o=(d.objeciones||[]).length?d.objeciones:[{titulo:d.tipo_oficio||'Objeción del oficio',resumen:d.fundamento||''}];
+  return o.slice(0,6).map(x=>{const s=sec(`${x.titulo} ${x.resumen}`);return{titulo:`De la contestación a la objeción relativa a: ${x.titulo}`,enfoque:x.resumen||'',secciones:s,tesis:tes(s)}});
+}
+async function planCont(d){
+  const p=`Eres un abogado senior de marcas en México. Planea los capítulos de argumentos de una CONTESTACIÓN DE OFICIO al IMPI. No la redactes.
+${casoTxt(d)}
+
+TEMAS DISPONIBLES (número de sección de la guía): 1 anterioridad, defensa de fondo; 2 anterioridad, vías directas (consentimiento, suspenso, cesión, caducidad, abandono, cancelación, limitación); 3 duplicidad, mismo titular; 4 descriptividad y falta de distintividad; 5 nombre de persona; 6 engaño; 7 oposición; 8 requisitos de forma.
+TESIS DISPONIBLES (registro | rubro | uso):
+${TESIS.map(t=>`${t.reg} | ${t.rubro.slice(0,110)} | ${t.uso}`).join('\n')}
+
+Reglas: entre 1 y 6 capítulos; cada objeción del oficio queda atendida; requisitos de forma primero, luego impedimentos, luego anterioridades. Para una anterioridad de fondo usa dos capítulos: uno con el análisis fonético, gráfico, conceptual y de productos, y otro con la coexistencia de registros. Las vías directas (sección 2) solo si los datos o las indicaciones las apoyan. De 0 a 5 tesis por capítulo, solo pertinentes y sin repetir una tesis entre capítulos.
+Títulos al estilo: "De la inoperancia de la fracción XVIII del artículo 173 de la Ley Federal de Protección a la Propiedad Industrial, toda vez que no existe semejanza en grado de confusión". Sin numeración.
+Responde SOLO con JSON: {"capitulos":[{"titulo":"","enfoque":"qué debe argumentar, en 2 o 3 frases concretas del caso","secciones":[1],"tesis":["174326"]}]}`;
   try{
+    const j=await sample.json(p,{modelTier:'default',effort:'low',signal:ctl.signal,cache:false});
+    const usadas=new Set();
+    const c=(j?.capitulos||[]).slice(0,7).filter(x=>x?.titulo).map(x=>({titulo:String(x.titulo).replace(/^\s*(?:[IVX]+|\d+)[.)-]+\s*/,''),enfoque:String(x.enfoque||''),
+      secciones:[].concat(x.secciones??[]).map(Number).filter(n=>n>=1&&n<=8),tesis:[].concat(x.tesis??[]).map(t=>String(t).match(/\d{5,7}/)?.[0]).filter(t=>t&&tesisDe(t)&&!usadas.has(t)&&usadas.add(t)).slice(0,5)}));
+    if(c.length)return c;
+  }catch(e){if(['cancelled','not_granted','session_expired','sampling_disabled','rate_limited'].includes(e?.code))throw e}
+  return planBase(d);
+}
+/* plain-code opening and closing, used when Claude's version does not arrive */
+function marcoBase(d){
+  const v=(x,m)=>x||`[${m}]`,D=DESP,f=(k,m)=>$('#f-'+k).value?fmt(new Date($('#f-'+k).value+'T12:00:00')):`[${m}]`;
+  const ap=v(D.apoderado,'APODERADO'),ti=v(d.titular,'TITULAR'),ex=`Expediente de marca No. ${v(d.expediente,'EXPEDIENTE')} “${v(d.signo,'SIGNO')}”`;
+  return{ini:`>> **INSTITUTO MEXICANO DE LA PROPIEDAD INDUSTRIAL.**
+>> **DIRECCIÓN DIVISIONAL DE MARCAS.**
+>> **SUBDIRECCIÓN DIVISIONAL DE EXAMEN DE SIGNOS DISTINTIVOS.**
+>> **COORDINACIÓN DEPARTAMENTAL DE EXAMEN DE MARCAS.**
+>> ${ex}.
+>> Asunto: Se contesta el oficio identificado con el número ${v(d.folio,'FOLIO')}.
+>> Clave: [CLAVE: confirmar].
+
+**C. DIRECTOR GENERAL DEL INSTITUTO MEXICANO DE LA PROPIEDAD INDUSTRIAL.**
+**P R E S E N T E.**
+
+${ap.toUpperCase()}, abogado, apoderado de ${ti}, personalidad que tengo debidamente acreditada en el expediente en que se actúa, señalando como domicilio para oír y recibir notificaciones el ubicado en ${v(D.domicilio,'DOMICILIO DEL DESPACHO')}, y el correo electrónico ${v(D.correo,'CORREO DE NOTIFICACIONES')}, autorizando en los términos más amplios del artículo 19 de la Ley Federal de Procedimiento Administrativo a ${v(D.autorizados,'AUTORIZADOS')}, con el debido respeto, comparezco y expongo:
+
+Por medio del presente escrito, con fundamento en los artículos 21, 225 y 226 de la Ley Federal de Protección a la Propiedad Industrial, vengo en tiempo y forma debidos a dar contestación al oficio de fecha ${f('fecha_oficio','FECHA DEL OFICIO')}, identificado con el número de folio ${v(d.folio,'FOLIO')}, mismo que me fue notificado el ${f('fecha_notificacion','FECHA DE NOTIFICACIÓN')}, en el que ese H. Instituto señaló:
+
+${(d.objeciones||[]).map(o=>'> “'+String(o.cita||o.resumen||'[TRANSCRIBIR EL OFICIO]').replace(/\s*\n+\s*/g,' ')+'”').join('\n')||'> [TRANSCRIBIR EL OFICIO]'}
+
+Al respecto, me permito manifestar lo siguiente:`,
+  fin:`Con esta misma fecha se cubre el pago que por concepto de aprovechamientos corresponde.
+
+Por lo anteriormente fundado y motivado, a ese C. DIRECTOR GENERAL DEL INSTITUTO MEXICANO DE LA PROPIEDAD INDUSTRIAL, atentamente solicito:
+
+## PETITORIOS
+
+**PRIMERO.-** Tener por contestado en tiempo y forma el oficio que se contesta y por reconocida la personalidad con que me ostento.
+
+**SEGUNDO.-** Tomar en consideración los argumentos expuestos, desestimar las objeciones señaladas en el oficio y continuar con el trámite de la solicitud.
+
+**TERCERO.-** En el momento procesal oportuno, conceder el registro y emitir el certificado correspondiente.
+
+P.P. de ${ti}
+Lic. ${ap}
+Apoderado
+En la fecha de su presentación.`};
+}
+async function marcoCont(d,caps,imgs){
+  const b=marcoBase(d);
+  const t=await pide(`Eres un abogado senior de marcas en México. De una CONTESTACIÓN DE OFICIO al IMPI redacta SOLO la apertura y el cierre. Los capítulos de argumentos se redactan aparte: NO los escribas ni los resumas.
+APERTURA: rubro, destinatario, proemio, oportunidad (con cómputo del plazo), transcripción del oficio en bloque citado, y la frase que da paso a los argumentos.
+CIERRE: frase del pago, petitorios numerados sin saltos (incluye la oposición si la hay) y firma.
+${imgs.length?imgNote()+' Úsalas para la transcripción literal.':''}
+
+${casoTxt(d)}
+
+CAPÍTULOS QUE IRÁN EN MEDIO: ${caps.map((c,i)=>`${ROM[i]}. ${c.titulo}`).join(' / ')}
+
+GUÍA DE ESTILO (estructura, fórmulas y tono; usa solo lo que toca a contestaciones):
+${guiaActual()}
+
+MODELO DE REFERENCIA (mejóralo con el estilo y los datos):
+${b.ini}
+…
+${b.fin}
+
+${REGLAS}
+
+${FORMATO}
+Responde EXACTAMENTE así: la apertura, una línea que diga <<<ARGUMENTOS>>>, y el cierre.`,{images:imgs});
+  const[ini,fin]=t.split(/<<<ARGUMENTOS>>>/);
+  return{ini:ini?.trim().length>300?ini.trim():b.ini,fin:/petitori|PRIMERO/i.test(fin||'')?fin.trim():b.fin};
+}
+async function capCont(d,caps,i,onText){
+  const c=caps[i],sec=[...new Set([...(c.secciones.length?c.secciones:[1]),9,10])].map(n=>GUIA_SEC[n]).filter(Boolean).join('\n\n');
+  const t=await pide(`Eres un abogado senior de marcas en México y representas al solicitante. Redacta SOLO el capítulo ${ROM[i]} de una CONTESTACIÓN DE OFICIO al IMPI (escrito formal, primera persona del apoderado, trato "ese H. Instituto").
+TÍTULO DEL CAPÍTULO: ${c.titulo}
+QUÉ DEBE ARGUMENTAR: ${c.enfoque}
+No escribas proemio, petitorios, firma ni otros capítulos. Los demás capítulos son: ${caps.filter((_,k)=>k!==i).map(x=>x.titulo).join(' / ')||'ninguno'}. No repitas lo suyo.
+EXTENSIÓN: completa y a fondo, de 700 a 1,500 palabras; si es un requisito de forma o una vía directa, lo necesario.
+
+${casoTxt(d)}
+${(d.anterioridades||[]).some(a=>a.productos||a.estatus||a.vigencia)?'Los datos de productos, estatus y vigencia de las anterioridades provienen de la consulta a Marcanet 2.0: úsalos y dilo.\n':''}
+CÓMO ARGUMENTA EL DESPACHO (guía):
+${sec}
+
+TESIS QUE PUEDES CITAR EN ESTE CAPÍTULO:
+${c.tesis.map(r=>{const t=tesisDe(r);return`${t.reg} | ${t.tipo} | ${t.rubro} | ${t.uso}`}).join('\n')||'(ninguna: argumenta sin tesis)'}
+Para citarlas: frase de presentación según su tipo ("Sirve de apoyo, por analogía, la siguiente jurisprudencia:" o "tesis aislada") y en la línea siguiente SOLO el marcador, por ejemplo [[TESIS 174326]]. La app pone ahí la transcripción literal. No escribas tú su texto. Después explica cómo aplica al caso. No uses marcadores de tesis que no estén en esta lista.
+
+TONO Y FÓRMULAS DEL USUARIO:
+${guiaActual().slice(0,9000)}
+
+${REGLAS}
+
+${FORMATO}
+Subtítulos internos con "## ". Empieza directamente con el texto del capítulo, sin repetir su título.`,{onText});
+  const l=t.trim().split('\n');
+  if(/^#/.test(l[0]||'')&&l[0].replace(/^#+\s*(?:[IVX]+\.\s*)?/,'').slice(0,40).toLowerCase()===c.titulo.slice(0,40).toLowerCase())l.shift();
+  return l.join('\n').trim();
+}
+const PEND='[CAPÍTULO PENDIENTE: pulsa "Completar lo que faltó"]';
+const armaCont=()=>[CONT.marco.ini,...CONT.caps.map((c,i)=>`## ${ROM[i]}. ${c.titulo}\n\n${c.texto||PEND}`),CONT.marco.fin].join('\n\n');
+async function hazCont(imgs,seguir){
+  const st=t=>{$('#st2').textContent=t},d=datos();
+  if(!seguir||!CONT){
+    CONT=null;setPaper('Planeando los argumentos…',true);st('Contestación: planeando los capítulos…');
+    const caps=await planCont(d);CONT={caps,marco:marcoBase(d),okMarco:false};
+  }
+  const n=CONT.caps.length,pinta=()=>{S.docs.contestacion=armaCont();setPaper(S.docs.contestacion)};
+  let fallo=null,hechos=()=>CONT.caps.filter(c=>c.texto).length;
+  const aviso=()=>st(`Contestación: ${hechos()} de ${n} capítulos listos… no cierres la página.`);
+  pinta();aviso();
+  const tareas=[];
+  if(!CONT.okMarco)tareas.push(async()=>{CONT.marco=await marcoCont(d,CONT.caps,imgs);CONT.okMarco=true});
+  CONT.caps.forEach((c,i)=>{if(!c.texto)tareas.push(async()=>{c.texto=await capCont(d,CONT.caps,i,({text})=>{$('#st3').textContent=`Capítulo ${ROM[i]}: ${text.length.toLocaleString('es-MX')} caracteres…`})})});
+  const obrero=async()=>{while(tareas.length){const t=tareas.shift();try{await t()}catch(e){fallo=fallo||e;if(['cancelled','not_granted','session_expired','sampling_disabled','rate_limited'].includes(e?.code))tareas.length=0}pinta();aviso()}};
+  await Promise.all([obrero(),obrero()]);
+  $('#st3').textContent='';
+  const faltan=CONT.caps.filter(c=>!c.texto).length;
+  $('#falta').hidden=!faltan;
+  return{fallo,faltan};
+}
+/* the reviewer returns only corrections, not the whole document again */
+async function revisa(k){
+  $('#st2').textContent=`${LABEL[k]}: documento listo. Haciendo la revisión independiente…`;
+  try{
+    const j=await sample.json(promptReview(k,S.docs[k]),{modelTier:'default',effort:'medium',signal:ctl.signal,cache:false});
+    let doc=S.docs[k];const obs=[];
+    for(const c of [].concat(j?.correcciones??[]).slice(0,25)){
+      const a=String(c?.buscar||''),b=String(c?.poner??'');
+      if(a.length>2&&a!==b&&!/\[\[TESIS/.test(a)&&doc.split(a).length===2){doc=doc.replace(a,()=>b);obs.push('[CORREGIDO] '+(c.motivo||`“${a}” por “${b}”`))}
+      else if(c?.motivo)obs.push('[VERIFICAR] '+c.motivo);
+    }
+    S.docs[k]=doc;S.obs[k]=[...obs,...[].concat(j?.verificar??[]).map(v=>'[VERIFICAR] '+v)].slice(0,16);
+  }catch(e){if(e?.code==='cancelled')throw e;S.obs[k]=['[VERIFICAR] La revisión independiente no se completó ('+errMsg(e)+'). El documento está completo, pero sin esa segunda lectura.']}
+}
+async function redacta(kinds,seguir){
+  if(!sample){$('#st2').textContent='Esta vista no puede consultar a Claude. Abre el portal en claude.ai con tu cuenta iniciada y recarga la página.';return}
+  if(kinds.includes('reporte')&&!radio('lang')){
+    if(kinds.length>1)kinds=['contestacion'];
+    else{$('#st2').textContent='Elige el idioma del reporte en el paso 1.';$('#lang').scrollIntoView({behavior:'smooth',block:'center'});return}
+  }
+  const bs=['#red-c','#red-r','#leer','#falta'].map($);bs.forEach(b=>b.disabled=true);
+  $('#stop').hidden=false;$('#c3').hidden=false;$('#obsbox').hidden=true;$('#editor').hidden=true;$('#paper').hidden=false;
+  let nota='';
+  try{
+    ctl=new AbortController();
+    let imgs=[];try{imgs=await imagesForClaude()}catch{}
     for(const k of kinds){
-      S.cur=k;renderDocTabs(kinds);
-      ctl=new AbortController();$('#st2').textContent=`Redactando ${LABEL[k].toLowerCase()}… el primer texto puede tardar un minuto.`;setPaper('Pensando…',true);
-      let r=await sample(promptDraft(k),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>setPaper(text)});
-      /* a contestación always ends with petitorios; if it came back as a client email, ask once more */
-      if(k==='contestacion'&&!r.truncated&&!/petitori/i.test(r.text)){
-        $('#st2').textContent='El texto salió como reporte; pidiendo de nuevo la contestación…';setPaper('Pensando…',true);
-        r=await sample('IMPORTANTE: un intento anterior devolvió un correo al cliente. Ahora entrega SOLO la contestación formal al IMPI, con proemio, capítulo de argumentos y PETITORIOS numerados.\n\n'+promptDraft(k),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>setPaper(text)});
+      S.cur=k;S.obs[k]=[];if(!seguir)delete S.docs[k];
+      S.kinds=['reporte','contestacion'].filter(x=>S.docs[x]||x===k);renderDocTabs(S.kinds);$('#c3').scrollIntoView({behavior:'smooth'});
+      if(k==='contestacion'){
+        const r=await hazCont(imgs,seguir);
+        if(r.faltan){if(r.fallo?.code!=='cancelled')nota=`Faltó${r.faltan>1?'n':''} ${r.faltan} capítulo${r.faltan>1?'s':''}: ${errMsg(r.fallo)} Pulsa "Completar lo que faltó"; lo ya escrito se conserva.`;S.docs[k]=ponTesis(S.docs[k]);showDoc(k);if(r.fallo?.code==='cancelled')throw r.fallo;continue}
+      }else{
+        $('#st2').textContent='Redactando el reporte… el primer texto puede tardar un minuto.';setPaper('Pensando…',true);
+        S.docs[k]=await pide(promptDraft(k),{images:imgs,onText:({text})=>setPaper(text)});
       }
-      S.docs[k]=r.text;
-      if($('#rev').checked){
-        ctl=new AbortController();$('#st2').textContent=`Revisión independiente de ${LABEL[k].toLowerCase()}…`;
-        let raw='';
-        try{
-          const rv=await sample(promptReview(k,r.text),{images:imgs,modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>{raw=text;$('#st3').textContent=`Revisando… ${text.length.toLocaleString('es-MX')} caracteres`}});
-          raw=rv.text;
-          const m=/<<<DOCUMENTO>>>\s*([\s\S]*?)\s*<<<OBSERVACIONES>>>\s*([\s\S]*)$/.exec(raw);
-          if(m&&m[1].length>r.text.length*.6&&!rv.truncated){S.docs[k]=m[1].trim();S.obs[k]=m[2].split('\n').map(s=>s.replace(/^\s*-\s*/,'').trim()).filter(Boolean)}
-          else S.obs[k]=['[VERIFICAR] La revisión no devolvió un documento completo; se muestra el borrador sin revisar.'];
-        }catch(e){if(e.code==='cancelled')throw e;S.obs[k]=['[VERIFICAR] La revisión independiente falló ('+errMsg(e)+'); se muestra el borrador sin revisar.']}
-        $('#st3').textContent='';
-      }
+      if($('#rev').checked)await revisa(k);
       if(k==='contestacion')S.docs[k]=ponTesis(S.docs[k]);
       showDoc(k);
     }
-    $('#st2').textContent='Listo.';
-  }catch(e){$('#st2').textContent=errMsg(e);if(e.text&&S.cur&&!S.docs[S.cur])S.docs[S.cur]=e.text;if(S.docs[S.cur]){if(S.cur==='contestacion')S.docs[S.cur]=ponTesis(S.docs[S.cur]);showDoc(S.cur)}}
-  b.disabled=false;$('#stop').hidden=true;
-};
+    $('#st2').textContent=nota||'Listo. El documento está abajo.';
+  }catch(e){
+    $('#st2').textContent=errMsg(e);
+    if(S.cur){if(!S.docs[S.cur]&&e?.text)S.docs[S.cur]=e.text;if(S.docs[S.cur]){if(S.cur==='contestacion')S.docs[S.cur]=ponTesis(S.docs[S.cur]);showDoc(S.cur)}else setPaper('No se generó texto. '+errMsg(e),true)}
+  }
+  $('#st3').textContent='';bs.forEach(b=>b.disabled=false);$('#leer').disabled=!S.pages.length;$('#stop').hidden=true;
+}
+$('#red-c').onclick=()=>redacta(radio('kind')==='ambos'?['contestacion','reporte']:['contestacion']);
+$('#red-r').onclick=()=>redacta(['reporte']);
+$('#falta').onclick=()=>redacta(['contestacion'],true);
 function renderDocTabs(kinds){
   $('#doctabs').innerHTML=kinds.length>1?kinds.map(k=>`<button class="btn${k===S.cur?' p':''}" data-k="${k}">${LABEL[k]}</button>`).join(''):'';
 }
